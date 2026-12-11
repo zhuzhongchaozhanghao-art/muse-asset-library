@@ -2,12 +2,15 @@
 """MUSE asset server v2.
 
 Serves the static web UI, manages local configuration (library-config.json),
-performs read-only NAS directory scanning, extracts color palettes, runs
-OpenAI-compatible Vision AI auto-tagging / prompt generation, and serves
-cached WebP thumbnails over localhost.
+performs NAS directory scanning (including shared visual reference library),
+supports strictly append-only (never delete/overwrite) directory creation and
+image uploads, extracts color palettes, runs OpenAI-compatible Vision AI
+auto-tagging / prompt generation, and serves cached WebP thumbnails over
+localhost.
 
-NAS directories are strictly READ-ONLY: this server never creates, renames,
-modifies, or deletes anything on NAS paths.
+NAS safety policy: strictly APPEND-ONLY (create missing dirs / upload new
+files with automatic _1/_2 suffix on conflict). Never deletes, overwrites,
+moves, or renames existing NAS files or folders.
 
 Usage:
     python serve.py
@@ -29,6 +32,7 @@ import math
 import os
 import posixpath
 import re
+import secrets
 import socket
 import sys
 import tempfile
@@ -111,11 +115,44 @@ ALLOWED_EXT = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif", ".tif", ".tiff"
 PROMPT_EXT = {".md", ".txt"}
 MAX_PROMPT_BYTES = 64 * 1024
 MAX_JSON_BODY_BYTES = 5 * 1024 * 1024
+MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 ALLOW_ROOTS = []
 
 CONFIG_LOCK = threading.Lock()
+UPLOAD_LOCK = threading.Lock()
 THUMB_LOCKS_GUARD = threading.Lock()
 THUMB_LOCKS = {}
+
+STANDARD_PRODUCT_SUBDIRS = (
+    "01-white-bg",
+    "02-palette",
+    "03-models",
+    "04-poses",
+    "05-hair",
+    "06-scenes",
+    "07-prompts",
+)
+PRODUCT_SECTION_DIRS = {
+    "white": "01-white-bg",
+    "palette": "02-palette",
+    "models": "03-models",
+    "poses": "04-poses",
+    "hair": "05-hair",
+    "scenes": "06-scenes",
+    "prompts": "07-prompts",
+}
+PRODUCT_UPLOAD_SECTIONS = {"white", "palette", "models", "poses", "hair", "scenes"}
+VISUAL_REF_SECTIONS = {
+    "poses": "04-poses",
+    "hair": "05-hair",
+    "scenes": "06-scenes",
+}
+INVALID_NAME_RE = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
+WINDOWS_RESERVED_NAMES = {
+    "CON", "PRN", "AUX", "NUL",
+    *(f"COM{i}" for i in range(1, 10)),
+    *(f"LPT{i}" for i in range(1, 10)),
+}
 
 COVER_KEYWORDS = ("封面", "cover", "主图", "正视图", "正面", "front")
 
@@ -135,6 +172,10 @@ DEFAULT_CONFIG = {
         }
     ],
     "visionAi": copy.deepcopy(DEFAULT_VISION_AI),
+    "visualRef": {
+        "nasPath": "",
+        "imageMeta": {},
+    },
     "products": {},
     "copyLibrary": {
         "brand": [
@@ -261,6 +302,57 @@ def _atomic_write_json(path: Path, data: dict):
     os.replace(tmp, path)
 
 
+def is_subpath_of(target: Path, base: Path) -> bool:
+    norm_target = os.path.normcase(os.path.abspath(str(target)))
+    norm_base = os.path.normcase(os.path.abspath(str(base)))
+    try:
+        return os.path.commonpath([norm_target, norm_base]) == norm_base
+    except ValueError:
+        return False
+
+
+def ensure_path_within_root(target: Path, root: Path):
+    if not is_allowed_path(root) or not is_allowed_path(target):
+        raise PermissionError("路径不在允许的根目录范围内")
+    if not is_subpath_of(target, root):
+        raise PermissionError("目标路径超出已配置的根目录范围")
+
+
+def has_parent_traversal(raw_path: str) -> bool:
+    parts = [p for p in re.split(r"[\\/]+", str(raw_path or "").strip()) if p]
+    return any(p == ".." for p in parts)
+
+
+def validate_single_name(raw_name: str, field_label: str = "名称") -> str:
+    name = str(raw_name or "").strip()
+    if not name:
+        raise ValueError(f"{field_label}不能为空")
+    if name in (".", "..") or ".." in name.split("/"):
+        raise ValueError(f"{field_label}不能包含相对路径符号")
+    if INVALID_NAME_RE.search(name):
+        raise ValueError(f'{field_label}不能包含非法字符 \\ / : * ? " < > | 或控制字符')
+    if name.endswith(".") or name.endswith(" "):
+        raise ValueError(f"{field_label}不能以点号或空格结尾")
+    stem = os.path.splitext(name)[0].upper()
+    if stem in WINDOWS_RESERVED_NAMES:
+        raise ValueError(f"{field_label}不能使用系统保留名 {stem}")
+    if len(name) > 120:
+        raise ValueError(f"{field_label}长度不能超过 120 个字符")
+    return name
+
+
+def _sanitize_visual_ref(raw) -> dict:
+    out = {"nasPath": "", "imageMeta": {}}
+    if isinstance(raw, dict):
+        out["nasPath"] = str(raw.get("nasPath") or "").strip()
+        im = raw.get("imageMeta")
+        if isinstance(im, dict):
+            out["imageMeta"] = {
+                str(k): v for k, v in im.items() if isinstance(v, dict)
+            }
+    return out
+
+
 def _sanitize_vision_ai(raw) -> dict:
     out = copy.deepcopy(DEFAULT_VISION_AI)
     if isinstance(raw, dict):
@@ -301,6 +393,9 @@ def _sanitize_config(raw: dict) -> dict:
     if "visionAi" in raw:
         cfg["visionAi"] = _sanitize_vision_ai(raw.get("visionAi"))
 
+    if "visualRef" in raw:
+        cfg["visualRef"] = _sanitize_visual_ref(raw.get("visualRef"))
+
     if isinstance(raw.get("products"), dict):
         cfg["products"] = {
             str(k): v for k, v in raw["products"].items() if isinstance(v, dict)
@@ -320,6 +415,9 @@ def _sanitize_config(raw: dict) -> dict:
             ]
 
     return cfg
+
+
+normalize_config = _sanitize_config
 
 
 def _load_initial_config() -> dict:
@@ -394,6 +492,21 @@ def update_config(payload: dict) -> dict:
                 cur["model"] = str(patch_ai.get("model") or "").strip()
             cfg["visionAi"] = cur
 
+        if "visualRef" in payload and isinstance(payload["visualRef"], dict):
+            cur_vr = _sanitize_visual_ref(cfg.get("visualRef"))
+            patch_vr = payload["visualRef"]
+            if "nasPath" in patch_vr:
+                cur_vr["nasPath"] = str(patch_vr.get("nasPath") or "").strip()
+            if isinstance(patch_vr.get("imageMeta"), dict):
+                merged_im = dict(cur_vr["imageMeta"])
+                for k, v in patch_vr["imageMeta"].items():
+                    if v is None:
+                        merged_im.pop(str(k), None)
+                    elif isinstance(v, dict):
+                        merged_im[str(k)] = v
+                cur_vr["imageMeta"] = merged_im
+            cfg["visualRef"] = cur_vr
+
         if "copyLibrary" in payload and isinstance(payload["copyLibrary"], dict):
             cl = payload["copyLibrary"]
             for level in ("brand", "secondary"):
@@ -464,6 +577,62 @@ def update_product_meta(key: str, patch: dict) -> dict:
         cfg["products"][key] = meta
         _atomic_write_json(CONFIG_FILE, cfg)
         return meta
+
+
+def update_visual_ref_meta(rel_path: str, patch) -> dict:
+    clean_rel = str(rel_path or "").strip().replace("\\", "/").lstrip("/")
+    if not clean_rel or has_parent_traversal(clean_rel):
+        raise ValueError("非法的 relPath")
+    allowed_fields = {"label", "tags", "desc", "light", "props", "aiTagged", "updatedAt"}
+    with CONFIG_LOCK:
+        if CONFIG_FILE.exists():
+            try:
+                with open(CONFIG_FILE, "r", encoding="utf-8") as fh:
+                    cfg = _sanitize_config(json.load(fh))
+            except Exception:
+                cfg = _load_initial_config()
+        else:
+            cfg = _load_initial_config()
+
+        vr = _sanitize_visual_ref(cfg.get("visualRef"))
+        im = dict(vr["imageMeta"])
+        if patch is None:
+            im.pop(clean_rel, None)
+            saved = None
+        elif isinstance(patch, dict):
+            cur = dict(im.get(clean_rel) or {})
+            for field, val in patch.items():
+                if field not in allowed_fields:
+                    continue
+                if field == "tags":
+                    cur["tags"] = _normalize_tags(val)
+                elif field == "aiTagged":
+                    cur["aiTagged"] = bool(val)
+                elif field == "updatedAt":
+                    cur["updatedAt"] = str(val or "").strip() or now_iso()
+                else:
+                    sval = str(val or "").strip()
+                    if sval:
+                        cur[field] = sval
+                    else:
+                        cur.pop(field, None)
+            cur["updatedAt"] = now_iso()
+            has_content = bool(
+                cur.get("label") or cur.get("tags") or cur.get("desc") or cur.get("light") or cur.get("props")
+            )
+            if has_content:
+                im[clean_rel] = cur
+                saved = cur
+            else:
+                im.pop(clean_rel, None)
+                saved = None
+        else:
+            raise ValueError("patch 必须是对象或 null")
+
+        vr["imageMeta"] = im
+        cfg["visualRef"] = vr
+        _atomic_write_json(CONFIG_FILE, cfg)
+        return {"relPath": clean_rel, "meta": saved, "imageMeta": im}
 
 
 def cache_stats():
@@ -738,6 +907,379 @@ def _pick_cover(sections: dict, preferred_rel: str):
     return None
 
 
+def _empty_vr_section(dir_name: str, dir_path: str = "") -> dict:
+    return {
+        "dirName": dir_name,
+        "dirPath": dir_path,
+        "exists": False,
+        "topics": [],
+        "rootImages": [],
+        "totalCount": 0,
+    }
+
+
+def _attach_vr_meta(img: dict, image_meta: dict, topic: str = "") -> dict:
+    item = dict(img)
+    item["topic"] = topic
+    m = image_meta.get(item["relPath"])
+    if isinstance(m, dict):
+        item["meta"] = dict(m)
+        for k in ("label", "tags", "desc", "light", "props", "aiTagged", "updatedAt"):
+            if k in m:
+                item[k] = m[k]
+    else:
+        item["meta"] = {}
+    return item
+
+
+def scan_visual_ref(cfg: dict = None) -> dict:
+    if cfg is None:
+        cfg = load_config()
+    vr_cfg = _sanitize_visual_ref(cfg.get("visualRef"))
+    nas_raw = vr_cfg["nasPath"]
+    image_meta = vr_cfg["imageMeta"]
+
+    sections = {
+        sec_key: _empty_vr_section(dir_name)
+        for sec_key, dir_name in VISUAL_REF_SECTIONS.items()
+    }
+
+    if not nas_raw:
+        return {
+            "configured": False,
+            "nasPath": "",
+            "reachable": False,
+            "error": "",
+            "totalImages": 0,
+            "sections": sections,
+            "imageMeta": image_meta,
+        }
+
+    root = normalize_path(nas_raw)
+    for sec_key, dir_name in VISUAL_REF_SECTIONS.items():
+        sections[sec_key]["dirPath"] = str(root / dir_name)
+
+    if not is_allowed_path(root):
+        return {
+            "configured": True,
+            "nasPath": nas_raw,
+            "reachable": False,
+            "error": "路径不在允许的根目录范围内",
+            "totalImages": 0,
+            "sections": sections,
+            "imageMeta": image_meta,
+        }
+
+    try:
+        if not root.exists() or not root.is_dir():
+            return {
+                "configured": True,
+                "nasPath": nas_raw,
+                "reachable": False,
+                "error": "路径不存在或无法访问",
+                "totalImages": 0,
+                "sections": sections,
+                "imageMeta": image_meta,
+            }
+    except OSError as exc:
+        return {
+            "configured": True,
+            "nasPath": nas_raw,
+            "reachable": False,
+            "error": f"无法访问目录: {exc}",
+            "totalImages": 0,
+            "sections": sections,
+            "imageMeta": image_meta,
+        }
+
+    total_images = 0
+    for sec_key, dir_name in VISUAL_REF_SECTIONS.items():
+        sec_dir = root / dir_name
+        sec_obj = sections[sec_key]
+        sec_obj["dirPath"] = str(sec_dir)
+        try:
+            if not sec_dir.exists() or not sec_dir.is_dir():
+                continue
+            sec_obj["exists"] = True
+            subdirs = []
+            files = []
+            with os.scandir(sec_dir) as it:
+                for entry in it:
+                    if is_hidden_name(entry.name):
+                        continue
+                    if entry.is_dir():
+                        subdirs.append(entry)
+                    elif entry.is_file():
+                        if os.path.splitext(entry.name)[1].lower() in ALLOWED_EXT:
+                            files.append(entry)
+            subdirs.sort(key=lambda e: natural_key(e.name))
+            files.sort(key=lambda e: natural_key(e.name))
+
+            root_imgs = []
+            for entry in files:
+                try:
+                    st = entry.stat()
+                except OSError:
+                    continue
+                raw_img = {
+                    "name": entry.name,
+                    "stem": os.path.splitext(entry.name)[0],
+                    "relPath": f"{dir_name}/{entry.name}",
+                    "absPath": str(Path(entry.path)),
+                    "size": st.st_size,
+                    "mtime": int(st.st_mtime),
+                }
+                root_imgs.append(_attach_vr_meta(raw_img, image_meta, topic=""))
+
+            topics = []
+            for sd in subdirs:
+                rel_dir = f"{dir_name}/{sd.name}"
+                sub_raw = _scan_images_in_dir(Path(sd.path), rel_dir)
+                sub_imgs = [_attach_vr_meta(im, image_meta, topic=sd.name) for im in sub_raw]
+                topics.append({
+                    "name": sd.name,
+                    "relDir": rel_dir,
+                    "absDir": str(Path(sd.path)),
+                    "images": sub_imgs,
+                })
+
+            sec_total = len(root_imgs) + sum(len(t["images"]) for t in topics)
+            sec_obj["topics"] = topics
+            sec_obj["rootImages"] = root_imgs
+            sec_obj["totalCount"] = sec_total
+            total_images += sec_total
+        except OSError:
+            continue
+
+    return {
+        "configured": True,
+        "nasPath": nas_raw,
+        "reachable": True,
+        "error": "",
+        "totalImages": total_images,
+        "sections": sections,
+        "imageMeta": image_meta,
+    }
+
+
+def _find_category(cfg: dict, cat_id: str) -> dict:
+    cid = str(cat_id or "").strip()
+    if not cid:
+        raise ValueError("缺少 catId 参数")
+    for cat in cfg.get("categories") or []:
+        if cat.get("id") == cid:
+            return cat
+    raise FileNotFoundError(f"未找到分类：{cid}")
+
+
+def mkdir_product(cat_id: str, product_name: str) -> dict:
+    cfg = load_config()
+    cat = _find_category(cfg, cat_id)
+    pname = validate_single_name(product_name, "产品名称")
+    nas_raw = str(cat.get("nasPath") or "").strip()
+    if not nas_raw:
+        raise ValueError("该分类尚未配置 NAS 路径")
+    cat_root = normalize_path(nas_raw)
+    ensure_path_within_root(cat_root, cat_root)
+    if not cat_root.exists() or not cat_root.is_dir():
+        raise FileNotFoundError("分类 NAS 目录不存在或无法访问")
+
+    prod_dir = cat_root / pname
+    ensure_path_within_root(prod_dir, cat_root)
+
+    created_dirs = []
+    if not prod_dir.exists():
+        prod_dir.mkdir(parents=True, exist_ok=True)
+    for sub in STANDARD_PRODUCT_SUBDIRS:
+        sub_dir = prod_dir / sub
+        ensure_path_within_root(sub_dir, cat_root)
+        if not sub_dir.exists():
+            sub_dir.mkdir(parents=True, exist_ok=True)
+            created_dirs.append(sub)
+        else:
+            sub_dir.mkdir(parents=True, exist_ok=True)
+
+    return {
+        "ok": True,
+        "productPath": str(prod_dir),
+        "createdDirs": created_dirs,
+        "ensuredDirs": list(STANDARD_PRODUCT_SUBDIRS),
+        "key": f"{cat['id']}::{pname}",
+        "catId": cat["id"],
+        "folderName": pname,
+    }
+
+
+def mkdir_model(cat_id: str, folder_name: str, model_name: str) -> dict:
+    cfg = load_config()
+    cat = _find_category(cfg, cat_id)
+    fname = validate_single_name(folder_name, "产品文件夹名")
+    mname = validate_single_name(model_name, "模特名称")
+    nas_raw = str(cat.get("nasPath") or "").strip()
+    if not nas_raw:
+        raise ValueError("该分类尚未配置 NAS 路径")
+    cat_root = normalize_path(nas_raw)
+    ensure_path_within_root(cat_root, cat_root)
+    if not cat_root.exists() or not cat_root.is_dir():
+        raise FileNotFoundError("分类 NAS 目录不存在或无法访问")
+
+    prod_dir = cat_root / fname
+    ensure_path_within_root(prod_dir, cat_root)
+    if not prod_dir.exists() or not prod_dir.is_dir():
+        raise FileNotFoundError("目标产品目录不存在")
+
+    model_dir = prod_dir / "03-models" / mname
+    ensure_path_within_root(model_dir, prod_dir)
+    model_dir.mkdir(parents=True, exist_ok=True)
+    return {
+        "ok": True,
+        "modelPath": str(model_dir),
+        "modelName": mname,
+    }
+
+
+def mkdir_visual_ref(nas_path_in: str = "", section: str = "", topic_name: str = "", save_path: bool = False) -> dict:
+    cfg = load_config()
+    vr_cfg = _sanitize_visual_ref(cfg.get("visualRef"))
+    configured_raw = vr_cfg["nasPath"]
+    passed_raw = str(nas_path_in or "").strip()
+
+    if passed_raw:
+        if has_parent_traversal(passed_raw):
+            raise ValueError("视觉参考库路径不能包含 .. 相对路径")
+        root = normalize_path(passed_raw)
+        if not is_allowed_path(root):
+            raise PermissionError("路径不在允许的根目录范围内")
+        if configured_raw:
+            norm_passed = os.path.normcase(os.path.abspath(str(root)))
+            norm_conf = os.path.normcase(os.path.abspath(str(normalize_path(configured_raw))))
+            if norm_passed != norm_conf:
+                if not save_path:
+                    raise PermissionError("传入的 nasPath 与已配置的视觉参考库路径不一致")
+                if not root.exists() and not root.parent.exists():
+                    raise ValueError("上级目录不存在或无法访问，请检查路径是否正确")
+                update_config({"visualRef": {"nasPath": passed_raw}})
+        else:
+            if not root.exists() and not root.parent.exists():
+                raise ValueError("上级目录不存在或无法访问，请检查路径是否正确")
+            update_config({"visualRef": {"nasPath": passed_raw}})
+        effective_raw = passed_raw
+    else:
+        if not configured_raw:
+            raise ValueError("尚未配置视觉参考库 NAS 路径")
+        effective_raw = configured_raw
+        root = normalize_path(effective_raw)
+        if not is_allowed_path(root):
+            raise PermissionError("路径不在允许的根目录范围内")
+
+    if not root.exists() and not root.parent.exists():
+        raise ValueError("上级目录不存在或无法访问，请检查路径是否正确")
+
+    created_dirs = []
+    if not root.exists():
+        root.mkdir(parents=True, exist_ok=True)
+
+    for dir_name in VISUAL_REF_SECTIONS.values():
+        sec_dir = root / dir_name
+        ensure_path_within_root(sec_dir, root)
+        if not sec_dir.exists():
+            sec_dir.mkdir(parents=True, exist_ok=True)
+            created_dirs.append(dir_name)
+        else:
+            sec_dir.mkdir(parents=True, exist_ok=True)
+
+    sec_clean = str(section or "").strip().lower()
+    topic_clean = str(topic_name or "").strip()
+    if sec_clean or topic_clean:
+        if sec_clean not in VISUAL_REF_SECTIONS:
+            raise ValueError("无效的视觉参考分区（仅支持 poses / hair / scenes）")
+        valid_topic = validate_single_name(topic_clean, "主题名称")
+        dir_name = VISUAL_REF_SECTIONS[sec_clean]
+        topic_dir = root / dir_name / valid_topic
+        ensure_path_within_root(topic_dir, root)
+        if not topic_dir.exists():
+            topic_dir.mkdir(parents=True, exist_ok=True)
+            created_dirs.append(f"{dir_name}/{valid_topic}")
+        else:
+            topic_dir.mkdir(parents=True, exist_ok=True)
+
+    return {
+        "ok": True,
+        "nasPath": effective_raw,
+        "createdDirs": created_dirs,
+    }
+
+
+def resolve_upload_target(qs: dict) -> tuple:
+    """Validate upload query params and return (allowed_root, target_dir, rel_prefix, filename)."""
+    scope = str(qs.get("scope", [""])[0] or "").strip()
+    raw_filename = str(qs.get("filename", [""])[0] or "").strip()
+    filename = validate_single_name(raw_filename, "文件名")
+    ext = os.path.splitext(filename)[1].lower()
+    if ext not in ALLOWED_EXT:
+        raise ValueError(f"不支持的图片格式：{ext or '(无后缀)'}")
+
+    cfg = load_config()
+    if scope == "product":
+        cat_id = str(qs.get("catId", [""])[0] or "").strip()
+        folder_name = validate_single_name(qs.get("folderName", [""])[0], "产品文件夹名")
+        section = str(qs.get("section", [""])[0] or "").strip().lower()
+        subgroup_raw = str(qs.get("subgroup", [""])[0] or "").strip()
+        if section not in PRODUCT_UPLOAD_SECTIONS:
+            raise ValueError("不支持上传到该板块")
+        cat = _find_category(cfg, cat_id)
+        nas_raw = str(cat.get("nasPath") or "").strip()
+        if not nas_raw:
+            raise ValueError("该分类尚未配置 NAS 路径")
+        cat_root = normalize_path(nas_raw)
+        ensure_path_within_root(cat_root, cat_root)
+        if not cat_root.exists() or not cat_root.is_dir():
+            raise FileNotFoundError("分类 NAS 目录不存在或无法访问")
+
+        prod_dir = cat_root / folder_name
+        ensure_path_within_root(prod_dir, cat_root)
+        if not prod_dir.exists() or not prod_dir.is_dir():
+            raise FileNotFoundError("目标产品目录不存在")
+
+        sec_dir_name = PRODUCT_SECTION_DIRS[section]
+        if section == "models" and subgroup_raw:
+            subgroup = validate_single_name(subgroup_raw, "模特分组名")
+            target_dir = prod_dir / sec_dir_name / subgroup
+            rel_prefix = f"{sec_dir_name}/{subgroup}"
+        else:
+            target_dir = prod_dir / sec_dir_name
+            rel_prefix = sec_dir_name
+        ensure_path_within_root(target_dir, cat_root)
+        return cat_root, target_dir, rel_prefix, filename
+
+    if scope == "visualRef":
+        section = str(qs.get("section", [""])[0] or "").strip().lower()
+        topic_raw = str(qs.get("topic", [""])[0] or "").strip()
+        if section not in VISUAL_REF_SECTIONS:
+            raise ValueError("无效的视觉参考分区（仅支持 poses / hair / scenes）")
+        vr_cfg = _sanitize_visual_ref(cfg.get("visualRef"))
+        nas_raw = vr_cfg["nasPath"]
+        if not nas_raw:
+            raise ValueError("尚未配置视觉参考库 NAS 路径")
+        vr_root = normalize_path(nas_raw)
+        ensure_path_within_root(vr_root, vr_root)
+        if not vr_root.exists() or not vr_root.is_dir():
+            raise FileNotFoundError("视觉参考库 NAS 目录不存在或无法访问")
+
+        sec_dir_name = VISUAL_REF_SECTIONS[section]
+        if topic_raw:
+            topic = validate_single_name(topic_raw, "主题名称")
+            target_dir = vr_root / sec_dir_name / topic
+            rel_prefix = f"{sec_dir_name}/{topic}"
+        else:
+            target_dir = vr_root / sec_dir_name
+            rel_prefix = sec_dir_name
+        ensure_path_within_root(target_dir, vr_root)
+        return vr_root, target_dir, rel_prefix, filename
+
+    raise ValueError("无效的 scope 参数（仅支持 product 或 visualRef）")
+
+
 def scan_library(cat_filter: str = None) -> dict:
     cfg = load_config()
     categories_out = []
@@ -863,6 +1405,7 @@ def scan_library(cat_filter: str = None) -> dict:
     return {
         "categories": categories_out,
         "products": products_out,
+        "visualRef": scan_visual_ref(cfg),
         "scannedAt": now_iso(),
     }
 
@@ -1296,6 +1839,32 @@ def persist_ai_tag_result(product_key: str, rel_path: str, section: str, group_n
     }
 
 
+def persist_visual_ref_tag_result(rel_path: str, entry: dict) -> dict:
+    clean_rel = str(rel_path or "").strip().replace("\\", "/").lstrip("/")
+    if not clean_rel or has_parent_traversal(clean_rel):
+        raise ValueError("非法的 relPath")
+    with CONFIG_LOCK:
+        if CONFIG_FILE.exists():
+            try:
+                with open(CONFIG_FILE, "r", encoding="utf-8") as fh:
+                    cfg = _sanitize_config(json.load(fh))
+            except Exception:
+                cfg = _load_initial_config()
+        else:
+            cfg = _load_initial_config()
+
+        vr = _sanitize_visual_ref(cfg.get("visualRef"))
+        im = dict(vr["imageMeta"])
+        im[clean_rel] = entry
+        vr["imageMeta"] = im
+        cfg["visualRef"] = vr
+        _atomic_write_json(CONFIG_FILE, cfg)
+    return {
+        "imageMeta": entry,
+        "visualRefImageMeta": im,
+    }
+
+
 def _extract_chat_content(resp: dict) -> str:
     choices = resp.get("choices") if isinstance(resp, dict) else None
     if not isinstance(choices, list) or not choices:
@@ -1313,7 +1882,14 @@ def _extract_chat_content(resp: dict) -> str:
     return str(content or "").strip()
 
 
-def run_ai_tag_image(product_key: str, rel_path: str, abs_path: str, section: str, group_name: str = "") -> dict:
+def run_ai_tag_image(
+    product_key: str,
+    rel_path: str,
+    abs_path: str,
+    section: str,
+    group_name: str = "",
+    scope: str = "product",
+) -> dict:
     cfg = load_config()
     ai = _sanitize_vision_ai(cfg.get("visionAi"))
     if not ai["baseUrl"] or not ai["model"]:
@@ -1322,6 +1898,11 @@ def run_ai_tag_image(product_key: str, rel_path: str, abs_path: str, section: st
     src = normalize_path(abs_path)
     if not is_allowed_path(src):
         raise PermissionError("路径不在允许的根目录范围内")
+    if scope == "visualRef":
+        vr_nas = _sanitize_visual_ref(cfg.get("visualRef"))["nasPath"]
+        if not vr_nas:
+            raise PermissionError("尚未配置视觉参考库 NAS 路径")
+        ensure_path_within_root(src, normalize_path(vr_nas))
     if not src.exists() or not src.is_file():
         raise FileNotFoundError("找不到对应的图片文件")
     if src.suffix.lower() not in ALLOWED_EXT:
@@ -1352,9 +1933,18 @@ def run_ai_tag_image(product_key: str, rel_path: str, abs_path: str, section: st
     raw_text = _extract_chat_content(resp)
     parsed = extract_json_from_llm(raw_text)
     entry = normalize_tag_result(parsed, section)
+    if scope == "visualRef":
+        saved = persist_visual_ref_tag_result(rel_path, entry)
+        return {
+            "ok": True,
+            "scope": "visualRef",
+            "relPath": rel_path,
+            **saved,
+        }
     saved = persist_ai_tag_result(product_key, rel_path, section, group_name, entry)
     return {
         "ok": True,
+        "scope": "product",
         "productKey": product_key,
         "relPath": rel_path,
         **saved,
@@ -1566,6 +2156,9 @@ class Handler(SimpleHTTPRequestHandler):
             cat_id = qs.get("catId", [None])[0] or None
             self.send_json(scan_library(cat_id))
             return
+        if parsed.path == "/api/visual-ref":
+            self.send_json(scan_visual_ref())
+            return
         if parsed.path == "/thumb":
             self.handle_thumb(parsed)
             return
@@ -1600,6 +2193,94 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_json({"ok": False, "error": str(exc)}, status=500)
                 return
             self.send_json({"ok": True, "key": key, "meta": meta})
+            return
+
+        if parsed.path == "/api/visual-ref-meta":
+            body = self.read_json_body()
+            if body is None:
+                return
+            rel_path = str(body.get("relPath") or "").strip()
+            if not rel_path or "patch" not in body:
+                self.send_json({"ok": False, "error": "Missing relPath or patch"}, status=400)
+                return
+            try:
+                res = update_visual_ref_meta(rel_path, body.get("patch"))
+            except ValueError as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=400)
+                return
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=500)
+                return
+            self.send_json({"ok": True, **res})
+            return
+
+        if parsed.path == "/api/mkdir/product":
+            body = self.read_json_body()
+            if body is None:
+                return
+            try:
+                res = mkdir_product(body.get("catId"), body.get("productName"))
+            except ValueError as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=400)
+                return
+            except PermissionError as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=403)
+                return
+            except FileNotFoundError as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=404)
+                return
+            except OSError as exc:
+                self.send_json({"ok": False, "error": f"创建目录失败：{exc}"}, status=500)
+                return
+            self.send_json(res)
+            return
+
+        if parsed.path == "/api/mkdir/model":
+            body = self.read_json_body()
+            if body is None:
+                return
+            try:
+                res = mkdir_model(body.get("catId"), body.get("folderName"), body.get("modelName"))
+            except ValueError as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=400)
+                return
+            except PermissionError as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=403)
+                return
+            except FileNotFoundError as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=404)
+                return
+            except OSError as exc:
+                self.send_json({"ok": False, "error": f"创建模特目录失败：{exc}"}, status=500)
+                return
+            self.send_json(res)
+            return
+
+        if parsed.path == "/api/mkdir/visual-ref":
+            body = self.read_json_body()
+            if body is None:
+                return
+            try:
+                res = mkdir_visual_ref(
+                    nas_path_in=body.get("nasPath") or "",
+                    section=body.get("section") or "",
+                    topic_name=body.get("topicName") or "",
+                    save_path=bool(body.get("savePath")),
+                )
+            except ValueError as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=400)
+                return
+            except PermissionError as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=403)
+                return
+            except OSError as exc:
+                self.send_json({"ok": False, "error": f"创建视觉参考目录失败：{exc}"}, status=500)
+                return
+            self.send_json(res)
+            return
+
+        if parsed.path == "/api/upload":
+            self.handle_upload(parsed)
             return
 
         if parsed.path == "/api/extract-palette":
@@ -1656,16 +2337,22 @@ class Handler(SimpleHTTPRequestHandler):
             body = self.read_json_body()
             if body is None:
                 return
+            scope = str(body.get("scope") or "product").strip()
             product_key = str(body.get("productKey") or "").strip()
             rel_path = str(body.get("relPath") or "").strip()
             abs_path = str(body.get("absPath") or "").strip()
-            section = str(body.get("section") or "white").strip()
+            section = str(body.get("section") or ("poses" if scope == "visualRef" else "white")).strip()
             group_name = str(body.get("groupName") or "").strip()
-            if not product_key or not rel_path or not abs_path:
-                self.send_json({"ok": False, "error": "缺少 productKey / relPath / absPath 参数"}, status=400)
-                return
+            if scope == "visualRef":
+                if not rel_path or not abs_path:
+                    self.send_json({"ok": False, "error": "缺少 relPath / absPath 参数"}, status=400)
+                    return
+            else:
+                if not product_key or not rel_path or not abs_path:
+                    self.send_json({"ok": False, "error": "缺少 productKey / relPath / absPath 参数"}, status=400)
+                    return
             try:
-                res = run_ai_tag_image(product_key, rel_path, abs_path, section, group_name)
+                res = run_ai_tag_image(product_key, rel_path, abs_path, section, group_name, scope=scope)
             except ValueError as exc:
                 if str(exc) == "AI_NOT_CONFIGURED":
                     self.send_json(
@@ -1724,6 +2411,105 @@ class Handler(SimpleHTTPRequestHandler):
             return
 
         self.send_json({"ok": False, "error": "Not found"}, status=404)
+
+    def handle_upload(self, parsed):
+        qs = parse_qs(parsed.query)
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            self.send_json({"ok": False, "error": "Invalid Content-Length"}, status=400)
+            return
+        if length <= 0:
+            self.send_json({"ok": False, "error": "上传文件为空"}, status=400)
+            return
+        if length > MAX_UPLOAD_BYTES:
+            self.send_json({"ok": False, "error": "单个文件体积超过 50 MB 上限"}, status=413)
+            return
+
+        try:
+            allowed_root, target_dir, rel_prefix, filename = resolve_upload_target(qs)
+        except ValueError as exc:
+            self.send_json({"ok": False, "error": str(exc)}, status=400)
+            return
+        except PermissionError as exc:
+            self.send_json({"ok": False, "error": str(exc)}, status=403)
+            return
+        except FileNotFoundError as exc:
+            self.send_json({"ok": False, "error": str(exc)}, status=404)
+            return
+
+        tmp_path = None
+        try:
+            ensure_path_within_root(target_dir, allowed_root)
+            target_dir.mkdir(parents=True, exist_ok=True)
+            tmp_name = f".muse-upload-{os.getpid()}-{threading.get_ident()}-{secrets.token_hex(6)}.tmp"
+            tmp_path = target_dir / tmp_name
+            ensure_path_within_root(tmp_path, allowed_root)
+
+            remaining = length
+            written = 0
+            chunk_size = 64 * 1024
+            with open(tmp_path, "wb") as fh:
+                while remaining > 0:
+                    chunk = self.rfile.read(min(chunk_size, remaining))
+                    if not chunk:
+                        break
+                    fh.write(chunk)
+                    written += len(chunk)
+                    remaining -= len(chunk)
+                fh.flush()
+                os.fsync(fh.fileno())
+
+            if written != length or written <= 0:
+                raise IOError("上传数据不完整，已中止写入")
+
+            stem, ext = os.path.splitext(filename)
+            with UPLOAD_LOCK:
+                candidate_name = filename
+                renamed = False
+                counter = 1
+                while True:
+                    candidate_path = target_dir / candidate_name
+                    ensure_path_within_root(candidate_path, allowed_root)
+                    if candidate_path.exists():
+                        candidate_name = f"{stem}_{counter}{ext}"
+                        counter += 1
+                        renamed = True
+                        continue
+                    try:
+                        if os.name == "nt":
+                            os.rename(tmp_path, candidate_path)
+                        else:
+                            os.link(tmp_path, candidate_path)
+                            os.unlink(tmp_path)
+                        tmp_path = None
+                        break
+                    except FileExistsError:
+                        candidate_name = f"{stem}_{counter}{ext}"
+                        counter += 1
+                        renamed = True
+                        continue
+        except PermissionError as exc:
+            self.send_json({"ok": False, "error": str(exc)}, status=403)
+            return
+        except Exception as exc:
+            self.send_json({"ok": False, "error": f"上传保存失败：{exc}"}, status=500)
+            return
+        finally:
+            if tmp_path is not None:
+                try:
+                    tmp_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
+
+        self.send_json({
+            "ok": True,
+            "savedName": candidate_name,
+            "renamed": renamed,
+            "relPath": f"{rel_prefix}/{candidate_name}",
+            "absPath": str(candidate_path),
+            "size": written,
+        })
 
     def read_json_body(self):
         try:
@@ -1869,6 +2655,11 @@ def main():
         help="Only allow paths under this root (repeatable)",
     )
     parser.add_argument(
+        "--data-dir",
+        default="",
+        help="Optional directory for library-config.json and .thumb-cache (isolated mode)",
+    )
+    parser.add_argument(
         "--open",
         dest="open_browser",
         action="store_true",
@@ -1883,6 +2674,16 @@ def main():
         help="启动后不自动打开浏览器",
     )
     args = parser.parse_args()
+
+    global DATA_DIR, BASE_DIR, CONFIG_FILE, CACHE_DIR
+    if args.data_dir:
+        custom_dir = Path(args.data_dir).resolve()
+        custom_dir.mkdir(parents=True, exist_ok=True)
+        DATA_DIR = custom_dir
+        BASE_DIR = custom_dir
+        CONFIG_FILE = DATA_DIR / "library-config.json"
+        CACHE_DIR = DATA_DIR / ".thumb-cache"
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
     for root in args.root:
         ALLOW_ROOTS.append(Path(root))

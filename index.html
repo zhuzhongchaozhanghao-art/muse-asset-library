@@ -46,12 +46,13 @@
   /* ---------- top bar ---------- */
   .topbar{
     position:sticky;top:0;z-index:40;
-    display:flex;align-items:center;gap:24px;
-    height:68px;padding:0 40px;
+    display:flex;align-items:center;gap:18px;
+    height:72px;padding:0 36px;
     border-bottom:1px solid var(--line);
-    background:rgba(8,9,11,.78);
+    background:rgba(8,9,11,.82);
     backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
   }
+  .topbar > .btn{flex:none}
   .brand{display:flex;align-items:center;gap:12px;text-decoration:none;flex:none}
   .brand-mark{
     width:34px;height:34px;border-radius:10px;background:var(--accent);color:#0d1008;
@@ -61,10 +62,11 @@
   .brand-text{display:flex;flex-direction:column;line-height:1.05}
   .brand-name{font-size:13.5px;font-weight:750;letter-spacing:.2em}
   .brand-sub{font-size:9.5px;color:var(--muted);letter-spacing:.22em;margin-top:4px}
-  .topnav{display:flex;gap:22px}
+  .topnav{display:flex;gap:20px;flex:none}
   .topnav button{
     position:relative;background:none;border:0;padding:6px 0;cursor:pointer;
     font-size:13px;color:var(--muted);letter-spacing:.01em;transition:color .18s;
+    white-space:nowrap;
   }
   .topnav button:hover{color:#cfd3d8}
   .topnav button.active{color:var(--text)}
@@ -73,17 +75,55 @@
     border-radius:2px;background:var(--accent);
   }
   .search{
-    margin-left:auto;display:flex;align-items:center;gap:9px;
-    width:300px;padding:9px 14px;border:1px solid var(--line);border-radius:999px;
-    background:rgba(255,255,255,.025);transition:border-color .2s,background .2s;
+    margin-left:auto;display:flex;align-items:center;gap:10px;
+    flex:0 1 410px;min-width:340px;max-width:440px;
+    height:42px;padding:0 10px 0 16px;
+    border:1px solid rgba(255,255,255,.18);border-radius:999px;
+    background:rgba(255,255,255,.065);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 4px 18px rgba(0,0,0,.22);
+    cursor:text;
+    transition:border-color .2s,background .2s,box-shadow .2s;
   }
-  .search:focus-within{border-color:rgba(217,255,87,.4);background:rgba(255,255,255,.04)}
-  .search svg{flex:none;color:var(--muted-2)}
+  .search:hover{
+    border-color:rgba(255,255,255,.3);
+    background:rgba(255,255,255,.09);
+  }
+  .search:focus-within{
+    border-color:var(--accent);
+    background:rgba(255,255,255,.095);
+    box-shadow:0 0 0 3px rgba(217,255,87,.16), 0 8px 26px rgba(0,0,0,.32);
+  }
+  .search .search-icon{flex:none;color:#b5bcc5;transition:color .2s}
+  .search:hover .search-icon{color:#dce1e7}
+  .search:focus-within .search-icon{color:var(--accent)}
   .search input{
-    flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);
-    font-size:12.5px;
+    flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--text);
+    font-size:14px;font-weight:450;letter-spacing:.01em;caret-color:var(--accent);
   }
-  .search input::placeholder{color:var(--muted-2)}
+  .search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+  .search input::placeholder{color:#949ba5}
+  .search-clear{
+    flex:none;width:24px;height:24px;border-radius:50%;border:0;
+    background:rgba(255,255,255,.12);color:#e2e6eb;font-size:12px;line-height:1;
+    display:grid;place-items:center;cursor:pointer;
+    transition:background .16s,color .16s,transform .14s;
+  }
+  .search-clear:hover{background:var(--accent);color:#101308;transform:scale(1.06)}
+  .search-kbd{
+    flex:none;font-family:var(--mono);font-size:10.5px;font-weight:600;line-height:1;
+    letter-spacing:.03em;color:#aeb5bf;
+    padding:4px 7px;border-radius:6px;
+    border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);
+    box-shadow:inset 0 -1px 0 rgba(0,0,0,.35);
+    user-select:none;pointer-events:none;
+    transition:color .18s,border-color .18s,background .18s;
+  }
+  .search:hover .search-kbd{
+    color:#d4dae2;border-color:rgba(255,255,255,.24);background:rgba(255,255,255,.09);
+  }
+  .search:focus-within .search-kbd{
+    color:var(--accent);border-color:rgba(217,255,87,.35);background:rgba(217,255,87,.09);
+  }
   .status{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);flex:none}
   .dot{width:6px;height:6px;border-radius:50%;background:var(--muted-2);transition:.2s}
   .dot.ok{background:var(--ok);box-shadow:0 0 12px rgba(114,238,164,.8)}
@@ -134,20 +174,17 @@
 
   .page-head{
     display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);
-    gap:40px;align-items:end;padding:52px 0 0;
+    gap:40px;align-items:center;padding:36px 0 0;
   }
   .eyebrow{
     margin:0 0 14px;font-size:10.5px;font-weight:650;letter-spacing:.28em;
     color:var(--accent);text-transform:uppercase;
   }
   .page-head h1{
-    margin:0;font-size:clamp(30px,3.2vw,44px);line-height:1.1;
+    margin:0;font-size:clamp(30px,3.2vw,44px);line-height:1.16;
     letter-spacing:-.035em;font-weight:680;
   }
   .page-head h1 em{font-style:normal;color:var(--accent)}
-  .page-head .lede{
-    margin:16px 0 0;max-width:650px;color:#a7adb4;font-size:13.5px;line-height:1.85;
-  }
   .hero-stats{
     display:grid;grid-template-columns:1fr 1fr;gap:1px;
     border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--line);
@@ -159,7 +196,7 @@
 
   .toolbar{
     display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
-    margin:40px 0 20px;padding-bottom:16px;border-bottom:1px solid var(--line);
+    margin:32px 0 20px;padding-bottom:16px;border-bottom:1px solid var(--line);
   }
   .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .chip{
@@ -265,7 +302,7 @@
   .empty-state .actions{margin-top:18px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 
   .page-foot{
-    display:flex;align-items:center;justify-content:space-between;gap:20px;
+    display:flex;align-items:center;justify-content:flex-end;gap:20px;
     margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
     font-size:10.5px;color:var(--muted-2);letter-spacing:.05em;
   }
@@ -909,6 +946,192 @@
   .lb-field input:focus,.lb-field textarea:focus{border-color:rgba(217,255,87,.45)}
   .lb-actions{display:flex;flex-direction:column;gap:8px;margin-top:auto}
 
+  /* ---------- visual reference library view ---------- */
+  .vr-head{
+    display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;
+    padding:42px 0 22px;border-bottom:1px solid var(--line);
+  }
+  .vr-head h1{
+    margin:0;font-size:clamp(26px,2.8vw,38px);line-height:1.12;letter-spacing:-.03em;font-weight:680;
+  }
+  .vr-head h1 em{font-style:normal;color:var(--accent)}
+  .vr-sub{margin:10px 0 0;color:#a7adb4;font-size:13px;line-height:1.6}
+  .vr-actions-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .vr-path-bar{
+    margin-top:16px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11.5px;
+  }
+  .vr-path-code{
+    font-family:var(--mono);font-size:11px;color:#cfd4da;cursor:pointer;
+    flex:1;min-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .vr-path-code:hover{color:var(--accent)}
+  .vr-ai-bar{
+    margin-top:14px;border:1px solid rgba(217,255,87,.28);border-radius:12px;padding:10px 16px;
+  }
+  .vr-setup-card{
+    margin-top:22px;padding:24px;border:1px solid rgba(217,255,87,.32);border-radius:18px;
+    background:linear-gradient(180deg, rgba(217,255,87,.055), rgba(16,18,21,.96));
+    display:flex;flex-direction:column;gap:14px;
+  }
+  .vr-setup-card h3{margin:0;font-size:16px;font-weight:650}
+  .vr-setup-card p{margin:0;font-size:12.5px;color:#b2b8c0;line-height:1.7}
+  .vr-setup-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .vr-setup-row input{
+    flex:1;min-width:260px;background:#0b0d10;border:1px solid var(--line-strong);border-radius:10px;
+    padding:10px 13px;font-family:var(--mono);font-size:12px;color:var(--text);outline:none;
+  }
+  .vr-setup-row input:focus{border-color:rgba(217,255,87,.55)}
+  .vr-init-banner{
+    margin-top:16px;padding:12px 16px;border:1px solid rgba(245,185,107,.35);border-radius:12px;
+    background:rgba(245,185,107,.08);display:flex;align-items:center;justify-content:space-between;
+    gap:12px;flex-wrap:wrap;font-size:12px;color:#ffe2b5;
+  }
+  .vr-tabs{
+    display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;padding-bottom:16px;border-bottom:1px solid var(--line);
+  }
+  .vr-tab{
+    display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;
+    border:1px solid var(--line);background:var(--panel);color:#b8bdc4;font-size:13px;font-weight:580;
+    cursor:pointer;transition:all .18s;
+  }
+  .vr-tab:hover{border-color:var(--line-strong);color:var(--text);background:var(--panel-2)}
+  .vr-tab.active{background:var(--accent);border-color:var(--accent);color:#111407;font-weight:680}
+  .vr-tab .vr-tab-dir{font-family:var(--mono);font-size:10px;opacity:.72}
+  .vr-tab .vr-tab-cnt{
+    font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:999px;
+    background:rgba(255,255,255,.08);
+  }
+  .vr-tab.active .vr-tab-cnt{background:rgba(17,20,7,.16);color:#111407}
+  .vr-filter-row{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    margin:18px 0 12px;
+  }
+  .vr-tag-bar{
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 18px;
+    padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.015);
+  }
+  .vr-tag-label{font-size:10.5px;color:var(--muted);margin-right:4px;flex:none}
+  .tag-chip{
+    display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;
+    border:1px solid var(--line);background:transparent;color:#aeb4bc;font-size:11px;cursor:pointer;
+    transition:.15s;
+  }
+  .tag-chip:hover{border-color:rgba(217,255,87,.4);color:var(--text)}
+  .tag-chip.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .tag-chip i{font-style:normal;font-family:var(--mono);font-size:9.5px;opacity:.65}
+  .vr-dropzone{
+    position:relative;min-height:180px;border-radius:16px;transition:all .18s;
+  }
+  .vr-dropzone.drag-over{
+    outline:2px dashed var(--accent);outline-offset:6px;background:rgba(217,255,87,.04);
+  }
+  .vr-drop-mask{
+    position:absolute;inset:0;z-index:10;border-radius:16px;
+    background:rgba(8,9,11,.82);backdrop-filter:blur(6px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    border:2px dashed var(--accent);color:var(--accent);pointer-events:none;text-align:center;padding:20px;
+  }
+  .vr-dropzone.drag-over .vr-drop-mask{display:flex}
+  .vr-drop-mask strong{font-size:15px}
+  .vr-drop-mask span{font-size:12px;color:#d6e69f}
+  .topic-pill{
+    position:absolute;top:9px;left:9px;z-index:2;max-width:calc(100% - 76px);
+    font-size:9.5px;font-weight:600;padding:3px 8px;border-radius:999px;
+    background:rgba(16,18,21,.78);color:#e9ffb0;border:1px solid rgba(217,255,87,.32);
+    backdrop-filter:blur(6px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .vr-legacy-box{
+    margin-top:28px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;
+  }
+  .vr-legacy-box summary{
+    list-style:none;cursor:pointer;padding:13px 16px;font-size:12.5px;font-weight:600;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;user-select:none;
+    color:#d8dce0;
+  }
+  .vr-legacy-box summary::-webkit-details-marker{display:none}
+  .vr-legacy-box summary span{font-size:11px;color:var(--muted);font-weight:400}
+  .vr-legacy-body{padding:14px 16px 18px;border-top:1px solid var(--line)}
+  .legacy-prod-pill{
+    position:absolute;bottom:8px;left:8px;right:8px;z-index:2;
+    font-size:9.5px;color:#fff;background:rgba(8,9,11,.78);border:1px solid rgba(255,255,255,.14);
+    padding:3px 8px;border-radius:6px;backdrop-filter:blur(4px);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+
+  /* ---------- upload modal & quick mkdir modal ---------- */
+  .upload-panel{width:min(740px,100%)}
+  .quick-panel{width:min(500px,100%)}
+  .mode-switch{
+    display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;
+    border:1px solid var(--line);border-radius:11px;background:#0a0b0d;
+  }
+  .mode-switch button{
+    border:0;background:transparent;color:var(--muted);padding:9px 12px;border-radius:8px;
+    font-size:12.5px;font-weight:580;cursor:pointer;transition:.16s;
+  }
+  .mode-switch button:hover{color:var(--text)}
+  .mode-switch button.active{background:var(--accent);color:#111407;font-weight:680}
+  .up-field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .up-field{display:flex;flex-direction:column;gap:6px}
+  .up-field.full{grid-column:1 / -1}
+  .up-field label,.up-field > span{font-size:11px;color:var(--muted)}
+  .up-input-row{display:flex;gap:8px;align-items:center}
+  .up-field select,.up-field input{
+    flex:1;min-width:0;width:100%;background:#14171c;border:1px solid var(--line);border-radius:9px;
+    padding:9px 11px;font-size:12px;color:var(--text);outline:none;
+  }
+  .up-field select:focus,.up-field input:focus{border-color:rgba(217,255,87,.48)}
+  .up-target-box{
+    padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:#0a0b0d;
+    display:flex;flex-direction:column;gap:7px;
+  }
+  .up-target-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:10.5px;color:var(--muted)}
+  .safety-pill{
+    display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;
+    font-size:10px;font-weight:600;color:var(--ok);
+    background:rgba(114,238,164,.1);border:1px solid rgba(114,238,164,.3);
+  }
+  .up-target-path{
+    font-family:var(--mono);font-size:11px;color:#d6dce2;word-break:break-all;line-height:1.5;
+  }
+  .up-dropzone{
+    border:1.5px dashed rgba(217,255,87,.35);border-radius:14px;padding:24px 18px;
+    background:rgba(217,255,87,.025);text-align:center;cursor:pointer;transition:.18s;
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+  }
+  .up-dropzone:hover,.up-dropzone.drag-over{
+    border-color:var(--accent);background:rgba(217,255,87,.08);
+  }
+  .up-dropzone strong{font-size:13px;color:var(--text)}
+  .up-dropzone span{font-size:11px;color:var(--muted)}
+  .up-file-list{
+    display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;
+  }
+  .up-file-item{
+    display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);
+    border-radius:9px;background:#0c0e11;font-size:11.5px;
+  }
+  .up-file-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e4e7ea}
+  .up-file-size{font-family:var(--mono);font-size:10px;color:var(--muted);flex:none}
+  .up-file-state{font-size:10px;font-family:var(--mono);flex:none}
+  .up-file-state.ok{color:var(--ok)}
+  .up-file-state.err{color:var(--err)}
+  .up-progress{
+    padding:10px 12px;border:1px solid rgba(217,255,87,.25);border-radius:10px;
+    background:rgba(217,255,87,.05);display:flex;align-items:center;gap:12px;font-size:11.5px;color:#e8ffb0;
+  }
+  .sync-vr-row{
+    border:1px solid var(--line);border-radius:11px;background:#0b0d10;
+    padding:11px 12px;display:flex;flex-direction:column;gap:9px;
+  }
+  .sync-vr-inputs{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .sync-vr-inputs input{
+    flex:1;min-width:240px;background:#14171c;border:1px solid var(--line);border-radius:8px;
+    padding:8px 10px;font-family:var(--mono);font-size:11px;color:var(--text);outline:none;
+  }
+  .sync-vr-inputs input:focus{border-color:rgba(217,255,87,.45)}
+
   /* ---------- toast ---------- */
   .toast{
     position:fixed;left:50%;bottom:30px;z-index:200;transform:translate(-50%,16px);
@@ -920,18 +1143,25 @@
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
   /* ---------- responsive ---------- */
+  @media (max-width:1280px){
+    .topbar{padding:0 24px;gap:14px}
+    .topnav{gap:15px}
+    .search{flex:1 1 280px;min-width:220px;max-width:390px}
+  }
   @media (max-width:1180px){
     .wrap{padding:0 24px 70px}
-    .topbar{padding:0 24px;gap:16px}
+    .topbar{padding:0 20px;gap:12px}
+    .topnav{gap:12px}
+    .search{flex:1 1 220px;min-width:190px;max-width:340px;height:40px;padding:0 10px 0 14px}
     .sku-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .page-head{grid-template-columns:1fr;gap:24px}
+    .page-head{grid-template-columns:1fr;gap:24px;padding-top:28px}
     .img-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
     .palette-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     .prompt-grid,.mcp-grid{grid-template-columns:1fr}
   }
   @media (max-width:860px){
     .topnav{display:none}
-    .search{width:auto;flex:1}
+    .search{width:auto;flex:1 1 auto;min-width:0;max-width:none;height:40px}
     .prod-summary{grid-template-columns:1fr}
     .img-grid,.img-grid.wide{grid-template-columns:repeat(2,minmax(0,1fr))}
     .lightbox-shell{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
@@ -940,10 +1170,13 @@
     .ai-config-grid,.ai-config-row2{grid-template-columns:1fr}
     .inline-form-row{grid-template-columns:1fr 1fr}
     .copy-columns{grid-template-columns:1fr}
+    .up-field-grid{grid-template-columns:1fr}
   }
   @media (max-width:600px){
-    .topbar{padding:0 14px;height:60px}
-    .brand-text,.status{display:none}
+    .topbar{padding:0 14px;height:60px;gap:10px}
+    .brand-text,.status,.search-kbd{display:none}
+    .search{height:38px;padding:0 8px 0 12px;gap:8px}
+    .search input{font-size:13px}
     .wrap{padding:0 14px 60px}
     .sku-grid{grid-template-columns:1fr}
     .model-cards-grid{grid-template-columns:1fr}
@@ -968,14 +1201,17 @@
   <nav class="topnav" aria-label="主导航">
     <button class="active" data-nav="library">素材库</button>
     <button data-nav="models">模特</button>
+    <button data-nav="visualref">视觉参考库</button>
     <button data-nav="prompts">提示词</button>
     <button data-nav="copylib">文案库</button>
-    <button data-nav="mcp">MCP 清单</button>
   </nav>
-  <label class="search">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="searchInput" type="search" placeholder="搜索产品名 / 文件夹 / 分类 / 图片标签" autocomplete="off" />
-  </label>
+  <div class="search" id="searchBox" role="search">
+    <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="searchInput" type="search" placeholder="搜索产品 / 视觉参考 / 文件夹 / 图片标签" autocomplete="off" aria-label="搜索产品、视觉参考、文件夹或图片标签" />
+    <button type="button" class="search-clear" id="searchClearBtn" aria-label="清空搜索" title="清空搜索 (Esc)" hidden>✕</button>
+    <kbd class="search-kbd" id="searchKbd" title="按 / 或 Ctrl+K 快速搜索">Ctrl K</kbd>
+  </div>
+  <button class="btn sm primary" id="openUploadBtn" title="上传素材图片到 NAS（只增不删 · 同名自动顺延）">＋ 上传素材</button>
   <button class="btn sm accent-trigger" id="openSyncBtn">
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
     目录 / 同步
@@ -987,41 +1223,79 @@
   <div class="server-banner" id="serverBanner" hidden>
     <div>
       <strong>未连接到本地素材服务（serve.py）</strong><br />
-      请双击目录中的 <code>启动素材库.bat</code> 或运行 <code>python serve.py</code> 后刷新页面。NAS 目录读取与缩略图缓存均通过本机服务只读代理完成。
+      请双击目录中的 <code>启动素材库.bat</code> 或运行 <code>python serve.py</code> 后刷新页面。NAS 目录读取、安全上传与缩略图缓存均通过本机服务代理完成。
     </div>
     <button class="btn sm primary" id="retryConnectBtn">重新连接</button>
   </div>
 
-  <section class="page-head">
-    <div>
-      <p class="eyebrow">NAS READ-ONLY · REAL ASSET PACK</p>
-      <h1>真实目录直连，<br /><em>一包喂给 AI 的生图素材</em></h1>
-      <p class="lede">
-        直接只读扫描 NAS 分类目录，按产品文件夹自动归集白底图、配色方案、模特分组、姿势、发型、场景与提示词。
-        所有自定义标签、封面、配色与文案持久化于本机 <code>library-config.json</code>，绝不改动共享盘任何文件。
-      </p>
-    </div>
-    <div class="hero-stats" id="heroStats"></div>
-  </section>
+  <div id="libraryView">
+    <section class="page-head">
+      <div>
+        <h1>真实目录直连，<br /><em>一包喂给 AI 的生图素材</em></h1>
+      </div>
+      <div class="hero-stats" id="heroStats"></div>
+    </section>
 
-  <section class="toolbar">
-    <div class="chips" id="catFilters"></div>
-    <div class="toolbar-right">
-      <button class="btn sm" id="refreshSyncBtn" title="重新扫描 NAS 目录">
-        <span id="refreshIcon">↻</span> 刷新同步
-      </button>
-      <button class="btn sm" id="openCopyToolbarBtn">
-        文案库 <span class="pill-badge" id="copyEntryCount">0</span>
-      </button>
-      <span>共 <b id="skuCount">0</b> 个品</span>
-      <span id="scannedAtLabel"></span>
-    </div>
-  </section>
+    <section class="toolbar">
+      <div class="chips" id="catFilters"></div>
+      <div class="toolbar-right">
+        <button class="btn sm accent-trigger" id="quickNewProdBtn" title="在当前分类下一键创建标准产品及 7 个空子目录">＋ 新建产品</button>
+        <button class="btn sm" id="refreshSyncBtn" title="重新扫描 NAS 目录">
+          <span id="refreshIcon">↻</span> 刷新同步
+        </button>
+        <button class="btn sm" id="openCopyToolbarBtn">
+          文案库 <span class="pill-badge" id="copyEntryCount">0</span>
+        </button>
+        <span>共 <b id="skuCount">0</b> 个品</span>
+        <span id="scannedAtLabel"></span>
+      </div>
+    </section>
 
-  <section class="sku-grid" id="skuGrid"></section>
+    <section class="sku-grid" id="skuGrid"></section>
+  </div>
+
+  <div id="visualRefView" hidden>
+    <section class="vr-head">
+      <div>
+        <p class="eyebrow">SHARED VISUAL REFERENCES · POSE / HAIR / SCENE</p>
+        <h1>视觉<em>参考库</em></h1>
+        <p class="vr-sub">跨产品通用 · 姿势、发型与场景视觉参考（支持二级主题子文件夹、拖拽直传与 AI 自动打标）</p>
+      </div>
+      <div class="vr-actions-bar">
+        <button class="btn sm" id="vrRefreshBtn" title="重新扫描视觉参考库">↻ 刷新</button>
+        <button class="btn sm" id="vrNewTopicBtn" title="在当前分区下新建二级主题文件夹">＋ 新建主题</button>
+        <button class="btn sm primary" id="vrUploadBtn" title="上传参考图到当前分区与主题">↑ 上传参考图</button>
+        <button class="btn sm accent-trigger" id="vrAiTagBtn" title="使用 AI 视觉自动识别当前视图参考图">✦ AI 一键识别</button>
+      </div>
+    </section>
+
+    <div class="vr-path-bar" id="vrPathBar"></div>
+
+    <div class="ai-progress-bar vr-ai-bar" id="vrAiProgressBar" hidden>
+      <div class="ai-progress-track"><div class="ai-progress-fill" id="vrAiProgressFill"></div></div>
+      <span class="ai-progress-text" id="vrAiProgressText">AI 识别中…</span>
+      <button class="btn xs danger" id="vrAiStopBtn">停止</button>
+    </div>
+
+    <div id="vrSetupWrap"></div>
+
+    <div class="vr-tabs" id="vrTabs"></div>
+
+    <div class="vr-filter-row" id="vrTopicBar"></div>
+    <div class="vr-tag-bar" id="vrTagBar" hidden></div>
+
+    <div class="vr-dropzone" id="vrDropZone">
+      <div class="vr-drop-mask" id="vrDropMask">
+        <strong>松手即可上传到当前视觉参考库</strong>
+        <span id="vrDropHint">只增不删 · 同名自动加序号不覆盖原文件</span>
+      </div>
+      <div id="vrGridWrap"></div>
+    </div>
+
+    <div id="vrLegacyWrap"></div>
+  </div>
 
   <footer class="page-foot">
-    <span>MUSE AI 素材库 · NAS 严格只读模式</span>
     <span class="mono" id="footMeta">local config · library-config.json</span>
   </footer>
 </main>
@@ -1053,31 +1327,48 @@
 <!-- Directory / Sync Modal -->
 <div class="modal-overlay" id="syncOverlay">
   <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
-    <header class="modal-head">
-      <div>
-        <h3 id="syncTitle">目录 / 同步</h3>
-        <p>绑定各分类对应的 NAS 目录（严格只读，绝不改动共享盘），一级子文件夹自动识别为产品</p>
-      </div>
-      <button class="icon-btn" id="closeSyncBtn" aria-label="关闭">✕</button>
-    </header>
-    <div class="modal-body">
-      <section class="sync-block">
-        <div class="sync-block-head">
-          <h4>1. 分类与 NAS 目录绑定</h4>
-          <span>修改顺序或增删绑定均只影响本机配置</span>
+      <header class="modal-head">
+        <div>
+          <h3 id="syncTitle">目录 / 同步</h3>
+          <p>绑定各分类与公共视觉参考库的 NAS 目录（只增不删，绝不删除或覆盖已有文件），一级子文件夹自动识别为产品</p>
         </div>
-        <div class="cat-rows" id="catRows"></div>
-        <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-          <button class="btn sm" id="addCatRowBtn">＋ 新增分类</button>
-          <span class="cat-del-hint">提示：删除分类仅移除本机绑定，不会删除 NAS 文件夹</span>
-        </div>
-      </section>
+        <button class="icon-btn" id="closeSyncBtn" aria-label="关闭">✕</button>
+      </header>
+      <div class="modal-body">
+        <section class="sync-block">
+          <div class="sync-block-head">
+            <h4>1. 分类与 NAS 目录绑定</h4>
+            <span>修改顺序或增删绑定均只影响本机配置</span>
+          </div>
+          <div class="cat-rows" id="catRows"></div>
+          <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <button class="btn sm" id="addCatRowBtn">＋ 新增分类</button>
+            <span class="cat-del-hint">提示：删除分类仅移除本机绑定，不会删除 NAS 文件夹</span>
+          </div>
+        </section>
 
-      <section class="sync-block" id="syncAiSection">
-        <div class="sync-block-head">
-          <h4>2. AI 视觉自动打标（OpenAI 兼容接口）</h4>
-          <span>仅保存于本机配置，绝不写入 MCP 导出清单</span>
-        </div>
+        <section class="sync-block" id="syncVisualRefSection">
+          <div class="sync-block-head">
+            <h4>2. 视觉参考库（公共 NAS 目录）</h4>
+            <span>跨产品共享姿势 / 发型 / 场景 · 支持二级主题子文件夹</span>
+          </div>
+          <div class="sync-vr-row">
+            <div class="sync-vr-inputs">
+              <input id="syncVrPath" type="text" placeholder="\\188.188.188.188\共享目录\产品详情\视觉参考库" spellcheck="false" autocomplete="off" />
+              <button type="button" class="btn sm accent-trigger" id="syncVrMkdirBtn">一键建空目录</button>
+            </div>
+            <div class="cat-row-status">
+              <span id="syncVrBadge" class="status-badge">未配置</span>
+              <span class="cat-del-hint">自动建 04-poses / 05-hair / 06-scenes（只建缺失，不动已有文件）</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="sync-block" id="syncAiSection">
+          <div class="sync-block-head">
+            <h4>3. AI 视觉自动打标（OpenAI 兼容接口）</h4>
+            <span>仅保存于本机配置，绝不写入 MCP 导出清单</span>
+          </div>
         <div class="ai-config-grid">
           <label class="ai-field">
             <span>API Base URL（Ollama / vLLM / LM Studio / 通义千问 VL / 豆包 / OpenAI）</span>
@@ -1109,7 +1400,7 @@
 
       <details class="spec-details">
         <summary>
-          3. 文件夹规范速查（点击展开）
+          4. 文件夹规范速查（点击展开）
           <span>图片随意命名 · 按子目录自动归类</span>
         </summary>
         <div class="spec-content">
@@ -1131,6 +1422,140 @@
     <footer class="modal-foot">
       <button class="btn ghost" id="cancelSyncBtn">取消</button>
       <button class="btn primary" id="saveSyncBtn">保存并立即同步</button>
+    </footer>
+  </div>
+</div>
+
+<!-- Upload Assets Modal -->
+<div class="modal-overlay" id="uploadOverlay">
+  <div class="modal-panel upload-panel" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+    <header class="modal-head">
+      <div>
+        <h3 id="uploadTitle">上传素材到 NAS</h3>
+        <p>只增不删 · 遇到同名文件自动追加 _1、_2 后缀，绝不覆盖已有原文件</p>
+      </div>
+      <button class="icon-btn" id="closeUploadBtn" aria-label="关闭上传弹窗">✕</button>
+    </header>
+    <div class="modal-body">
+      <div class="mode-switch" id="upModeSwitch">
+        <button type="button" class="active" data-up-mode="product">上传到产品素材</button>
+        <button type="button" data-up-mode="visualRef">上传到视觉参考库</button>
+      </div>
+
+      <div id="upProductFields" class="up-field-grid">
+        <div class="up-field">
+          <span>所属分类</span>
+          <select id="upCatSelect"></select>
+        </div>
+        <div class="up-field">
+          <span>目标产品</span>
+          <div class="up-input-row">
+            <select id="upProdSelect"></select>
+            <button type="button" class="btn sm accent-trigger" id="upNewProdBtn" title="在当前分类下一键建好产品目录与 7 个标准空子目录">＋ 新建产品</button>
+          </div>
+        </div>
+        <div class="up-field">
+          <span>目标板块</span>
+          <select id="upSecSelect">
+            <option value="white">01 白底图 (01-white-bg)</option>
+            <option value="palette">02 配色参考 (02-palette)</option>
+            <option value="models">03 模特 (03-models)</option>
+            <option value="poses">04 姿势 (04-poses)</option>
+            <option value="hair">05 发型 (05-hair)</option>
+            <option value="scenes">06 场景 (06-scenes)</option>
+          </select>
+        </div>
+        <div class="up-field" id="upModelGroupWrap" hidden>
+          <span>模特分组（03-models 子目录）</span>
+          <div class="up-input-row">
+            <select id="upModelGroupSelect"></select>
+            <button type="button" class="btn sm accent-trigger" id="upNewModelBtn" title="在 03-models 下新建模特子文件夹">＋ 新建模特</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="upVisualRefFields" class="up-field-grid" hidden>
+        <div class="up-field">
+          <span>参考库分区</span>
+          <select id="upVrSecSelect">
+            <option value="poses">姿势 (04-poses)</option>
+            <option value="hair">发型 (05-hair)</option>
+            <option value="scenes">场景 (06-scenes)</option>
+          </select>
+        </div>
+        <div class="up-field">
+          <span>二级主题文件夹</span>
+          <div class="up-input-row">
+            <select id="upVrTopicSelect"></select>
+            <button type="button" class="btn sm accent-trigger" id="upNewTopicBtn" title="在当前分区下新建二级主题子文件夹">＋ 新建主题</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="up-target-box">
+        <div class="up-target-head">
+          <span>即将写入的目标 NAS 目录</span>
+          <span class="safety-pill">✓ 只增不删 · 同名自动加序号不覆盖原文件</span>
+        </div>
+        <div class="up-target-path" id="upTargetPath">—</div>
+      </div>
+
+      <input type="file" id="upFileInput" multiple accept=".jpg,.jpeg,.png,.webp,.bmp,.gif,.tif,.tiff,image/*" hidden />
+      <div class="up-dropzone" id="upDropZone" tabindex="0">
+        <strong>点击选择多张图片，或将本地图片拖拽到此处</strong>
+        <span>支持 JPG / PNG / WebP / BMP / GIF / TIFF · 单张上限 50 MB</span>
+      </div>
+
+      <div id="upFileListWrap" hidden>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;font-size:11px;color:var(--muted)">
+          <span id="upFileSummary">待上传 0 张</span>
+          <button type="button" class="btn xs ghost" id="upClearFilesBtn">清空列表</button>
+        </div>
+        <div class="up-file-list" id="upFileList"></div>
+      </div>
+
+      <div class="up-progress" id="upProgressWrap" hidden>
+        <div class="ai-progress-track"><div class="ai-progress-fill" id="upProgressFill"></div></div>
+        <span class="ai-progress-text" id="upProgressText">准备上传…</span>
+      </div>
+    </div>
+    <footer class="modal-foot">
+      <button class="btn ghost" id="cancelUploadBtn">关闭</button>
+      <button class="btn primary" id="upStartBtn" disabled>开始上传</button>
+    </footer>
+  </div>
+</div>
+
+<!-- Quick New Product Modal -->
+<div class="modal-overlay" id="quickProdOverlay">
+  <div class="modal-panel quick-panel" role="dialog" aria-modal="true" aria-labelledby="quickProdTitle">
+    <header class="modal-head">
+      <div>
+        <h3 id="quickProdTitle">一键新建产品标准目录</h3>
+        <p>在选定分类的 NAS 目录下自动创建产品文件夹及全部 7 个空子目录（只建缺失，不动已有内容）</p>
+      </div>
+      <button class="icon-btn" id="closeQuickProdBtn" aria-label="关闭">✕</button>
+    </header>
+    <div class="modal-body">
+      <div class="up-field">
+        <span>所属分类</span>
+        <select id="qpCatSelect"></select>
+      </div>
+      <div class="up-field">
+        <span>新产品文件夹名称</span>
+        <input id="qpNameInput" type="text" placeholder="例如：红枣阿胶糕-300g-礼盒装" autocomplete="off" />
+      </div>
+      <div class="up-target-box">
+        <div class="up-target-head">
+          <span>将创建的标准子目录</span>
+          <span class="safety-pill">只增不删</span>
+        </div>
+        <div class="up-target-path" id="qpPathPreview">01-white-bg / 02-palette / 03-models / 04-poses / 05-hair / 06-scenes / 07-prompts</div>
+      </div>
+    </div>
+    <footer class="modal-foot">
+      <button class="btn ghost" id="cancelQuickProdBtn">取消</button>
+      <button class="btn primary" id="confirmQuickProdBtn">一键创建空目录</button>
     </footer>
   </div>
 </div>
@@ -1253,15 +1678,39 @@
 
   const FOLDER_SPEC_TEXT = [
     "<分类 NAS 根目录>/",
-    "└── <产品文件夹名>/                  # 一级子文件夹自动识别为产品",
+    "└── <产品文件夹名>/                  # 一级子文件夹自动识别为产品（支持一键建空目录）",
     "    ├── 01-white-bg/               # 白底图（含 封面/cover/主图/正视图/正面/front 优先作封面）",
     "    ├── 02-palette/                # 色卡参考图，可选放 palette.json",
     "    ├── 03-models/                 # 模特图（可直接放散图，也可按模特名建子文件夹自动分组）",
-    "    ├── 04-poses/                  # 姿势参考图",
-    "    ├── 05-hair/                   # 发型参考图",
-    "    ├── 06-scenes/                 # 场景参考图",
-    "    └── 07-prompts/                # 可选：放入 .md / .txt 提示词文件（只读）"
+    "    ├── 04-poses/                  # 产品自有姿势图（可选）",
+    "    ├── 05-hair/                   # 产品自有发型图（可选）",
+    "    ├── 06-scenes/                 # 产品自有场景图（可选）",
+    "    └── 07-prompts/                # 可选：放入 .md / .txt 提示词文件",
+    "",
+    "<视觉参考库公共 NAS 根目录>/",
+    "├── 04-poses/                      # 跨产品姿势参考（支持根目录散图 + 二级主题子文件夹）",
+    "│   └── <主题名>/",
+    "├── 05-hair/                       # 跨产品发型参考（支持根目录散图 + 二级主题子文件夹）",
+    "│   └── <主题名>/",
+    "└── 06-scenes/                     # 跨产品场景参考（支持根目录散图 + 二级主题子文件夹）",
+    "    └── <主题名>/"
   ].join("\n");
+
+  const ALLOWED_IMG_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif", ".tif", ".tiff"]);
+  const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
+  const PROD_SEC_DIR_MAP = {
+    white: "01-white-bg",
+    palette: "02-palette",
+    models: "03-models",
+    poses: "04-poses",
+    hair: "05-hair",
+    scenes: "06-scenes"
+  };
+  const VR_TAB_DEFS = [
+    { key: "poses",  label: "姿势", dirName: "04-poses",  light: true,  scene: false },
+    { key: "hair",   label: "发型", dirName: "05-hair",   light: true,  scene: false },
+    { key: "scenes", label: "场景", dirName: "06-scenes", light: false, scene: true  }
+  ];
 
   const SECTION_NAV_DEFS = [
     { id: "sec-white",   num: "01", label: "白底图", countKey: "white" },
@@ -1369,6 +1818,8 @@
     const anyOpen = $("#sheetOverlay").classList.contains("open")
       || $("#syncOverlay").classList.contains("open")
       || $("#copyOverlay").classList.contains("open")
+      || $("#uploadOverlay").classList.contains("open")
+      || $("#quickProdOverlay").classList.contains("open")
       || $("#lightboxOverlay").classList.contains("open");
     document.body.classList.toggle("locked", anyOpen);
   }
@@ -1397,6 +1848,41 @@
     return json;
   }
 
+  async function apiUploadFile(paramsObj, file) {
+    const qs = new URLSearchParams();
+    Object.entries(paramsObj || {}).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && String(v) !== "") qs.set(k, String(v));
+    });
+    const res = await fetch(`${API_BASE}/api/upload?${qs.toString()}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/octet-stream" },
+      body: file
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(json.error || `HTTP ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
+    return json;
+  }
+
+  function defaultVisualRefState() {
+    return {
+      configured: false,
+      nasPath: "",
+      reachable: false,
+      error: "",
+      totalImages: 0,
+      sections: {
+        poses:  { dirName: "04-poses",  dirPath: "", exists: false, topics: [], rootImages: [], totalCount: 0 },
+        hair:   { dirName: "05-hair",   dirPath: "", exists: false, topics: [], rootImages: [], totalCount: 0 },
+        scenes: { dirName: "06-scenes", dirPath: "", exists: false, topics: [], rootImages: [], totalCount: 0 }
+      },
+      imageMeta: {}
+    };
+  }
+
   /* ---------- App State ---------- */
   const state = {
     online: false,
@@ -1404,12 +1890,18 @@
     config: {
       categories: [],
       visionAi: { baseUrl: "http://127.0.0.1:11434/v1", apiKey: "", model: "" },
+      visualRef: { nasPath: "", imageMeta: {} },
       products: {},
       copyLibrary: { brand: [], secondary: [] }
     },
     categories: [],
     products: [],
+    visualRef: defaultVisualRefState(),
     scannedAt: "",
+    activeView: "library",
+    vrTab: "poses",
+    vrTopic: "__all__",
+    vrTag: "",
     activeCatId: "all",
     search: "",
     syncing: false,
@@ -1419,8 +1911,20 @@
     editingPaletteIdx: -1,
     promptFormOpen: false,
     editingPromptId: null,
+    upload: {
+      mode: "product",
+      files: [],
+      uploading: false,
+      catId: "",
+      folderName: "",
+      section: "white",
+      subgroup: "",
+      vrSection: "poses",
+      vrTopic: ""
+    },
     aiRun: {
       active: false,
+      scope: "product",
       productKey: null,
       total: 0,
       done: 0,
@@ -1432,6 +1936,7 @@
       activeRels: new Set()
     },
     lightbox: {
+      mode: "product",
       items: [],
       index: 0,
       productKey: null,
@@ -1461,6 +1966,64 @@
 
   function getImageMeta(product, relPath) {
     return (product.meta && product.meta.imageMeta && product.meta.imageMeta[relPath]) || {};
+  }
+
+  function getVisualRefImageMeta(relPath) {
+    return (state.visualRef && state.visualRef.imageMeta && state.visualRef.imageMeta[relPath])
+      || (state.config.visualRef && state.config.visualRef.imageMeta && state.config.visualRef.imageMeta[relPath])
+      || {};
+  }
+
+  function suggestVisualRefPath() {
+    const firstCat = (state.config.categories || []).find(c => String(c.nasPath || "").trim());
+    if (!firstCat) return "";
+    const raw = String(firstCat.nasPath).trim().replace(/[\\/]+$/, "");
+    const sep = raw.includes("\\") ? "\\" : "/";
+    const idx = Math.max(raw.lastIndexOf("\\"), raw.lastIndexOf("/"));
+    if (idx <= 2) return joinNasPath(raw, "视觉参考库");
+    const parent = raw.slice(0, idx);
+    return `${parent}${sep}视觉参考库`;
+  }
+
+  function switchMainView(viewName) {
+    const next = viewName === "visualref" ? "visualref" : "library";
+    state.activeView = next;
+    $("#libraryView").hidden = next !== "library";
+    $("#visualRefView").hidden = next !== "visualref";
+    $$(".topnav button").forEach(b => {
+      const nav = b.dataset.nav;
+      b.classList.toggle("active", (next === "library" && nav === "library") || (next === "visualref" && nav === "visualref"));
+    });
+    if (next === "visualref") {
+      closeSheet();
+      renderVisualRefView();
+    } else {
+      renderGrid();
+    }
+  }
+
+  function filterAllowedImageFiles(fileList) {
+    const accepted = [];
+    const rejected = [];
+    for (const file of Array.from(fileList || [])) {
+      const name = String(file.name || "");
+      const dot = name.lastIndexOf(".");
+      const ext = dot >= 0 ? name.slice(dot).toLowerCase() : "";
+      if (!ALLOWED_IMG_EXTS.has(ext)) {
+        rejected.push(`${name}（不支持的格式）`);
+        continue;
+      }
+      if (file.size <= 0) {
+        rejected.push(`${name}（空文件）`);
+        continue;
+      }
+      if (file.size > MAX_UPLOAD_BYTES) {
+        rejected.push(`${name}（超过 50 MB）`);
+        continue;
+      }
+      accepted.push(file);
+    }
+    return { accepted, rejected };
   }
 
   function getEffectivePalette(product) {
@@ -1537,6 +2100,7 @@
       saveCopyFallback(cfg.copyLibrary);
       state.categories = scan.categories || [];
       state.products = scan.products || [];
+      state.visualRef = scan.visualRef || defaultVisualRefState();
       state.scannedAt = scan.scannedAt || "";
       if (state.activeCatId !== "all" && !state.categories.some(c => c.id === state.activeCatId)) {
         state.activeCatId = "all";
@@ -1551,9 +2115,11 @@
       }
       if (showFeedback) {
         const totalImgs = state.products.reduce((s, p) => s + (p.assetCount || 0), 0);
+        const vrImgs = state.visualRef?.totalImages || 0;
         const unreachable = state.categories.filter(c => !c.reachable).length;
         const extra = unreachable ? `（${unreachable} 个分类路径不可达）` : "";
-        showToast(`同步完成：共 ${state.products.length} 个品 · ${totalImgs} 张图${extra}`);
+        const vrPart = vrImgs ? ` · 视觉参考 ${vrImgs} 张` : "";
+        showToast(`同步完成：共 ${state.products.length} 个品 · ${totalImgs} 张图${vrPart}${extra}`);
       }
     } catch (err) {
       showToast("同步失败：" + err.message);
@@ -1655,18 +2221,31 @@
   }
 
   function updateAiProgressBar() {
-    const bar = $("#aiProgressBar");
     const run = state.aiRun;
-    if (!run.active || run.productKey !== state.openProductKey) {
-      bar.hidden = true;
-      return;
-    }
-    bar.hidden = false;
     const pct = run.total ? Math.round((run.done / run.total) * 100) : 0;
-    $("#aiProgressFill").style.width = `${pct}%`;
     const cur = run.currentName ? `：${run.currentName}…` : "…";
     const failPart = run.fail ? `（失败 ${run.fail}）` : "";
-    $("#aiProgressText").textContent = `AI 识别中 ${run.done} / ${run.total}${cur}${failPart}`;
+    const msg = `AI 识别中 ${run.done} / ${run.total}${cur}${failPart}`;
+
+    const sheetBar = $("#aiProgressBar");
+    if (run.active && run.scope === "product" && run.productKey === state.openProductKey) {
+      sheetBar.hidden = false;
+      $("#aiProgressFill").style.width = `${pct}%`;
+      $("#aiProgressText").textContent = msg;
+    } else {
+      sheetBar.hidden = true;
+    }
+
+    const vrBar = $("#vrAiProgressBar");
+    if (vrBar) {
+      if (run.active && run.scope === "visualRef") {
+        vrBar.hidden = false;
+        $("#vrAiProgressFill").style.width = `${pct}%`;
+        $("#vrAiProgressText").textContent = msg;
+      } else {
+        vrBar.hidden = true;
+      }
+    }
   }
 
   function stopAiTagQueue() {
@@ -1734,6 +2313,7 @@
 
     const run = state.aiRun;
     run.active = true;
+    run.scope = "product";
     run.productKey = prodKey;
     run.total = tasks.length;
     run.done = 0;
@@ -1867,6 +2447,112 @@
     }
   }
 
+  async function runVisualRefAiTagQueue(tasks) {
+    if (!ensureVisionAiConfigured()) return;
+    if (!tasks.length) {
+      showToast("当前没有可识别的视觉参考图");
+      return;
+    }
+    if (state.aiRun.active) {
+      showToast("已有 AI 识别任务正在运行，请等待完成或点击「停止」");
+      return;
+    }
+
+    const run = state.aiRun;
+    run.active = true;
+    run.scope = "visualRef";
+    run.productKey = null;
+    run.total = tasks.length;
+    run.done = 0;
+    run.ok = 0;
+    run.fail = 0;
+    run.currentName = tasks[0].name;
+    run.cancelled = false;
+    run.controllers = new Set();
+    run.activeRels = new Set();
+    updateAiProgressBar();
+
+    let cursor = 0;
+    let firstError = "";
+    const concurrency = Math.min(2, tasks.length);
+
+    async function worker() {
+      while (!run.cancelled) {
+        const idx = cursor++;
+        if (idx >= tasks.length) return;
+        const item = tasks[idx];
+        run.currentName = item.name;
+        run.activeRels.add(item.relPath);
+        updateAiProgressBar();
+
+        const liveCard = $$(".img-card", $("#vrGridWrap")).find(el => el.dataset.rel === item.relPath);
+        if (liveCard) liveCard.classList.add("ai-tagging");
+
+        const ctrl = new AbortController();
+        run.controllers.add(ctrl);
+        try {
+          const res = await apiPost("/api/ai/tag-image", {
+            scope: "visualRef",
+            relPath: item.relPath,
+            absPath: item.absPath,
+            section: item.sectionKey || state.vrTab || "poses"
+          }, ctrl.signal);
+
+          if (res && res.imageMeta) {
+            state.visualRef.imageMeta = state.visualRef.imageMeta || {};
+            state.visualRef.imageMeta[item.relPath] = res.imageMeta;
+            state.config.visualRef = state.config.visualRef || { nasPath: state.visualRef.nasPath || "", imageMeta: {} };
+            state.config.visualRef.imageMeta = state.config.visualRef.imageMeta || {};
+            state.config.visualRef.imageMeta[item.relPath] = res.imageMeta;
+          }
+          run.activeRels.delete(item.relPath);
+          if (state.activeView === "visualref") renderVisualRefView();
+          if ($("#lightboxOverlay").classList.contains("open") && state.lightbox.mode === "visualRef") {
+            const curLb = state.lightbox.items[state.lightbox.index];
+            if (curLb && curLb.relPath === item.relPath) renderLightbox();
+          }
+          run.ok++;
+        } catch (err) {
+          run.activeRels.delete(item.relPath);
+          if (err && err.name === "AbortError") return;
+          run.fail++;
+          if (!firstError) firstError = err.message || "识别失败";
+          if (err && err.code === "AI_NOT_CONFIGURED") {
+            run.cancelled = true;
+            openSyncModal({ focusAi: true });
+          }
+          const cardNow = $$(".img-card", $("#vrGridWrap")).find(el => el.dataset.rel === item.relPath);
+          if (cardNow) cardNow.classList.remove("ai-tagging");
+        } finally {
+          run.controllers.delete(ctrl);
+          run.done++;
+          updateAiProgressBar();
+        }
+      }
+    }
+
+    await Promise.all(Array.from({ length: concurrency }, () => worker()));
+
+    const wasCancelled = run.cancelled;
+    const okCnt = run.ok;
+    const failCnt = run.fail;
+    const totalCnt = run.total;
+    run.active = false;
+    run.scope = "product";
+    run.activeRels.clear();
+    run.controllers.clear();
+    updateAiProgressBar();
+
+    if (state.activeView === "visualref") renderVisualRefView();
+    if (wasCancelled) {
+      showToast(`已停止 AI 识别（完成 ${okCnt} / ${totalCnt} 张）`);
+    } else if (failCnt > 0) {
+      showToast(`视觉参考 AI 识别完成：成功 ${okCnt} 张，失败 ${failCnt} 张（${firstError}）`);
+    } else {
+      showToast(`视觉参考 AI 识别完成：全部 ${okCnt} 张已自动打标`);
+    }
+  }
+
   async function runAiGeneratePrompts(prodKey) {
     if (!ensureVisionAiConfigured()) return;
     const btn = $("#aiGenPromptsBtn");
@@ -1908,6 +2594,9 @@
     renderCategoryChips();
     renderGrid();
     renderCopyCount();
+    if (state.activeView === "visualref") {
+      renderVisualRefView();
+    }
     if (state.scannedAt) {
       const t = state.scannedAt.slice(11, 19);
       $("#scannedAtLabel").textContent = t ? `· 同步于 ${t}` : "";
@@ -1922,11 +2611,12 @@
     const totalImgs = state.products.reduce((acc, p) => acc + (p.assetCount || 0), 0);
     const totalCats = state.categories.length;
     const okCats = state.categories.filter(c => c.reachable).length;
+    const vrImgs = state.visualRef?.totalImages || 0;
     $("#heroStats").innerHTML = `
       <div class="stat"><b>${pad2(totalProds)}</b><span>已扫描产品 <i>SKU</i></span></div>
-      <div class="stat"><b>${totalImgs}</b><span>真实图片素材 <i>NAS</i></span></div>
-      <div class="stat"><b>${okCats}/${totalCats}</b><span>分类连通状态 <i>RO</i></span></div>
-      <div class="stat"><b>${pad2(copyTotal())}</b><span>品牌文案条数 <i>L1+L2</i></span></div>
+      <div class="stat"><b>${totalImgs}</b><span>产品图片素材 <i>NAS</i></span></div>
+      <div class="stat"><b>${vrImgs}</b><span>视觉参考图 <i>SHARED</i></span></div>
+      <div class="stat"><b>${okCats}/${totalCats}</b><span>分类连通状态 <i>${pad2(copyTotal())} 文案</i></span></div>
     `;
   }
 
@@ -1993,12 +2683,15 @@
           <p>${esc(desc)}</p>
           <div class="actions">
             ${q ? `<button class="btn sm" id="clearSearchBtn">清空搜索</button>` : ""}
-            <button class="btn sm primary" id="emptyOpenSyncBtn">打开目录 / 同步</button>
+            ${(!q && activeCat && activeCat.reachable) ? `<button class="btn sm primary" id="emptyNewProdBtn">＋ 一键新建产品目录</button>` : ""}
+            <button class="btn sm ${(!q && activeCat && activeCat.reachable) ? "" : "primary"}" id="emptyOpenSyncBtn">打开目录 / 同步</button>
           </div>
         </div>
       `;
       const clearBtn = $("#clearSearchBtn");
-      if (clearBtn) clearBtn.onclick = () => { state.search = ""; $("#searchInput").value = ""; renderGrid(); };
+      if (clearBtn) clearBtn.onclick = () => { setSearchQuery(""); renderGrid(); };
+      const emptyNewBtn = $("#emptyNewProdBtn");
+      if (emptyNewBtn) emptyNewBtn.onclick = () => openQuickProdModal(activeCat.id);
       const syncBtn = $("#emptyOpenSyncBtn");
       if (syncBtn) syncBtn.onclick = () => openSyncModal();
       return;
@@ -2045,6 +2738,460 @@
 
   function renderCopyCount() {
     $("#copyEntryCount").textContent = String(copyTotal());
+  }
+
+  /* ---------- Visual Reference Library View ---------- */
+  function getVrTabDef(tabKey = state.vrTab) {
+    return VR_TAB_DEFS.find(d => d.key === tabKey) || VR_TAB_DEFS[0];
+  }
+
+  function getVrSectionData(tabKey = state.vrTab) {
+    const secs = (state.visualRef && state.visualRef.sections) || {};
+    return secs[tabKey] || { dirName: getVrTabDef(tabKey).dirName, dirPath: "", exists: false, topics: [], rootImages: [], totalCount: 0 };
+  }
+
+  function collectVrTabImages(tabKey = state.vrTab) {
+    const tabDef = getVrTabDef(tabKey);
+    const sec = getVrSectionData(tabKey);
+    const list = [];
+    (sec.topics || []).forEach(t => {
+      (t.images || []).forEach(img => {
+        list.push({
+          ...img,
+          topic: t.name,
+          sectionKey: tabDef.key,
+          section: `视觉参考库 · ${tabDef.label} / ${t.name}`,
+          trim: false
+        });
+      });
+    });
+    (sec.rootImages || []).forEach(img => {
+      list.push({
+        ...img,
+        topic: "",
+        sectionKey: tabDef.key,
+        section: `视觉参考库 · ${tabDef.label}（根目录）`,
+        trim: false
+      });
+    });
+    return list;
+  }
+
+  function matchesVrSearch(img, q) {
+    if (!q) return true;
+    const low = q.toLowerCase();
+    const m = getVisualRefImageMeta(img.relPath);
+    if ((img.name || "").toLowerCase().includes(low)) return true;
+    if ((img.topic || "").toLowerCase().includes(low)) return true;
+    if ((m.label || "").toLowerCase().includes(low)) return true;
+    if ((m.desc || "").toLowerCase().includes(low)) return true;
+    if ((m.light || "").toLowerCase().includes(low)) return true;
+    if ((m.props || "").toLowerCase().includes(low)) return true;
+    if (Array.isArray(m.tags) && m.tags.some(t => String(t).toLowerCase().includes(low))) return true;
+    return false;
+  }
+
+  function getFilteredVrImages(tabKey = state.vrTab) {
+    const all = collectVrTabImages(tabKey);
+    const q = state.search.trim();
+    return all.filter(img => {
+      if (state.vrTopic === "__root__") {
+        if (img.topic) return false;
+      } else if (state.vrTopic !== "__all__") {
+        if (img.topic !== state.vrTopic) return false;
+      }
+      if (state.vrTag) {
+        const m = getVisualRefImageMeta(img.relPath);
+        const tags = Array.isArray(m.tags) ? m.tags : [];
+        if (!tags.includes(state.vrTag)) return false;
+      }
+      return matchesVrSearch(img, q);
+    });
+  }
+
+  function renderVrImageCard(img, tabDef) {
+    const m = getVisualRefImageMeta(img.relPath);
+    const displayLabel = m.label || img.stem;
+    const tags = Array.isArray(m.tags) ? m.tags : [];
+    const isTagging = state.aiRun.active && state.aiRun.scope === "visualRef" && state.aiRun.activeRels.has(img.relPath);
+    const frameClass = tabDef.light ? "img-frame light" : (tabDef.scene ? "img-frame scene-ratio" : "img-frame");
+    const sceneExtra = [m.light ? `光:${m.light}` : "", m.props ? `道具:${m.props}` : ""].filter(Boolean).join(" · ");
+    const showTopicPill = state.vrTopic === "__all__" && img.topic;
+
+    return `
+      <div class="img-card ${isTagging ? "ai-tagging" : ""}" data-rel="${esc(img.relPath)}">
+        <div class="${frameClass}" data-vr-open-lb="${esc(img.relPath)}" title="点击查看大图">
+          ${showTopicPill ? `<span class="topic-pill" title="主题：${esc(img.topic)}">${esc(img.topic)}</span>` : ""}
+          <span class="size-pill">${formatBytes(img.size)}</span>
+          <img src="${thumbUrl(img.absPath, 900, 0)}" loading="lazy" decoding="async" alt="${esc(displayLabel)}" />
+        </div>
+        <div class="img-meta">
+          <div class="img-label-row">
+            <button class="img-label-btn" data-vr-edit-meta="${esc(img.relPath)}" title="点击手动修改显示名与标签">
+              <span class="img-label-main">${esc(displayLabel)}${m.aiTagged ? `<span class="ai-badge">AI</span>` : ""}</span>
+              <span class="img-label-sub">${esc(img.topic ? `${img.topic} / ${img.name}` : img.name)}</span>
+            </button>
+          </div>
+          ${tags.length ? `<div class="img-tags">${tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}
+          ${m.desc ? `<p class="img-desc" title="${esc(m.desc)}">${esc(m.desc)}</p>` : ""}
+          ${sceneExtra ? `<div class="img-scene-extra" title="${esc(sceneExtra)}">${esc(sceneExtra)}</div>` : ""}
+          <div class="img-actions">
+            <button class="btn xs ai-mini" data-vr-ai-retag="${esc(img.relPath)}" title="使用 AI 视觉重新识别此图">✦ AI</button>
+            <button class="btn xs ghost" data-copy-img-path="${esc(img.absPath)}" title="复制 NAS 原图路径">路径</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderVisualRefView() {
+    const vr = state.visualRef || defaultVisualRefState();
+    const tabDef = getVrTabDef(state.vrTab);
+    const sec = getVrSectionData(state.vrTab);
+    const topics = sec.topics || [];
+    const rootImgs = sec.rootImages || [];
+
+    // Ensure active topic is still valid
+    if (state.vrTopic !== "__all__" && state.vrTopic !== "__root__") {
+      if (!topics.some(t => t.name === state.vrTopic)) {
+        state.vrTopic = "__all__";
+      }
+    }
+
+    // Action buttons availability
+    const ready = !!(vr.configured && vr.reachable);
+    $("#vrNewTopicBtn").disabled = !ready;
+    $("#vrUploadBtn").disabled = !ready;
+    $("#vrAiTagBtn").disabled = !ready;
+
+    // Path bar
+    if (vr.configured && vr.reachable) {
+      $("#vrPathBar").innerHTML = `
+        <span class="status-badge ok">● 已连通 · 共 ${vr.totalImages || 0} 张</span>
+        <span class="vr-path-code" data-copy-path="${esc(vr.nasPath)}" title="点击复制视觉参考库路径">${esc(vr.nasPath)}</span>
+        <button class="btn xs" data-copy-path="${esc(vr.nasPath)}">复制路径</button>
+        <button class="btn xs ghost" id="vrConfigPathBtn">修改目录</button>
+      `;
+    } else if (vr.configured && !vr.reachable) {
+      $("#vrPathBar").innerHTML = `
+        <span class="status-badge err">● 路径不可达</span>
+        <span class="vr-path-code" title="${esc(vr.nasPath)}">${esc(vr.nasPath)}（${esc(vr.error || "无法访问")}）</span>
+        <button class="btn xs accent-trigger" id="vrConfigPathBtn">重新配置</button>
+      `;
+    } else {
+      $("#vrPathBar").innerHTML = `
+        <span class="status-badge">未配置公共视觉参考库目录</span>
+        <span class="vr-path-code" style="color:var(--muted)">请在下方输入公共 NAS 路径并一键创建 04-poses / 05-hair / 06-scenes 空目录结构</span>
+      `;
+    }
+    const cfgBtn = $("#vrConfigPathBtn");
+    if (cfgBtn) cfgBtn.onclick = () => openSyncModal({ focusVisualRef: true });
+
+    updateAiProgressBar();
+
+    // Setup card or partial-init banner
+    const allThreeExist = ready
+      && vr.sections?.poses?.exists
+      && vr.sections?.hair?.exists
+      && vr.sections?.scenes?.exists;
+
+    if (!ready) {
+      const suggested = vr.nasPath || suggestVisualRefPath() || "";
+      $("#vrSetupWrap").innerHTML = `
+        <section class="vr-setup-card">
+          <h3>${vr.configured ? "视觉参考库目录尚未创建或无法访问" : "首次使用 · 配置公共视觉参考库目录"}</h3>
+          <p>
+            建议在共享盘中单独建立一个公共视觉参考库根目录（与各产品分类目录同级），统一存放跨产品通用的姿势、发型与场景参考图。
+            点击下方按钮将自动保存路径并只增不删地创建 <code>04-poses</code>、<code>05-hair</code>、<code>06-scenes</code> 三个标准空目录。
+          </p>
+          <div class="vr-setup-row">
+            <input id="vrSetupPathInput" type="text" value="${esc(suggested)}" placeholder="\\188.188.188.188\共享目录\产品详情\视觉参考库" spellcheck="false" />
+            <button class="btn primary" id="vrSetupInitBtn">保存并一键创建空目录结构（04-poses / 05-hair / 06-scenes）</button>
+          </div>
+        </section>
+      `;
+      $("#vrSetupInitBtn").onclick = async () => {
+        const nasPath = ($("#vrSetupPathInput").value || "").trim();
+        if (!nasPath) { showToast("请先输入视觉参考库 NAS 路径"); return; }
+        const btn = $("#vrSetupInitBtn");
+        btn.disabled = true;
+        btn.textContent = "创建中…";
+        try {
+          await apiPost("/api/mkdir/visual-ref", { nasPath, savePath: true });
+          showToast("视觉参考库路径已保存，3 个标准空目录已就绪");
+          await loadInitial(false);
+          renderVisualRefView();
+        } catch (err) {
+          showToast("初始化失败：" + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "保存并一键创建空目录结构（04-poses / 05-hair / 06-scenes）";
+        }
+      };
+    } else if (!allThreeExist) {
+      const missing = VR_TAB_DEFS.filter(d => !vr.sections?.[d.key]?.exists).map(d => d.dirName).join(" / ");
+      $("#vrSetupWrap").innerHTML = `
+        <div class="vr-init-banner">
+          <span>当前视觉参考库缺少标准子目录：<code>${esc(missing)}</code>（仅补建缺失目录，绝不改动已有文件）</span>
+          <button class="btn sm primary" id="vrEnsureDirsBtn">一键补齐空目录结构</button>
+        </div>
+      `;
+      $("#vrEnsureDirsBtn").onclick = async () => {
+        try {
+          await apiPost("/api/mkdir/visual-ref", {});
+          showToast("已补齐 04-poses / 05-hair / 06-scenes 标准目录");
+          await loadInitial(false);
+          renderVisualRefView();
+        } catch (err) {
+          showToast("补齐失败：" + err.message);
+        }
+      };
+    } else {
+      $("#vrSetupWrap").innerHTML = "";
+    }
+
+    // 3 Main Tabs
+    $("#vrTabs").innerHTML = VR_TAB_DEFS.map(d => {
+      const cnt = vr.sections?.[d.key]?.totalCount || 0;
+      const active = state.vrTab === d.key ? "active" : "";
+      return `
+        <button class="vr-tab ${active}" data-vr-tab="${d.key}">
+          <span>${esc(d.label)}</span>
+          <span class="vr-tab-dir">${esc(d.dirName)}</span>
+          <span class="vr-tab-cnt">${cnt}</span>
+        </button>
+      `;
+    }).join("");
+
+    // Secondary Topic Filter Bar (Scheme 2)
+    const topicChips = [
+      `<button class="chip ${state.vrTopic === "__all__" ? "active" : ""}" data-vr-topic="__all__">全部 <span class="n">${sec.totalCount || 0}</span></button>`
+    ];
+    for (const t of topics) {
+      topicChips.push(
+        `<button class="chip ${state.vrTopic === t.name ? "active" : ""}" data-vr-topic="${esc(t.name)}">${esc(t.name)} <span class="n">${(t.images || []).length}</span></button>`
+      );
+    }
+    topicChips.push(
+      `<button class="chip ${state.vrTopic === "__root__" ? "active" : ""}" data-vr-topic="__root__">未分组（根目录） <span class="n">${rootImgs.length}</span></button>`
+    );
+
+    $("#vrTopicBar").innerHTML = `
+      <div class="chips">${topicChips.join("")}</div>
+      <button class="btn sm" id="vrTopicNewInlineBtn" ${ready ? "" : "disabled"}>＋ 新建主题</button>
+    `;
+    const inlineNewTopic = $("#vrTopicNewInlineBtn");
+    if (inlineNewTopic) inlineNewTopic.onclick = () => promptCreateVrTopic(state.vrTab);
+
+    // AI Tag Filter Chips
+    const allTabImgs = collectVrTabImages(state.vrTab);
+    const tagCounts = new Map();
+    for (const img of allTabImgs) {
+      const m = getVisualRefImageMeta(img.relPath);
+      const tags = Array.isArray(m.tags) ? m.tags : [];
+      for (const t of tags) {
+        tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
+      }
+    }
+    if (state.vrTag && !tagCounts.has(state.vrTag)) {
+      state.vrTag = "";
+    }
+    const sortedTags = Array.from(tagCounts.entries()).sort((a, b) => b[1] - a[1]);
+    const tagBar = $("#vrTagBar");
+    if (sortedTags.length) {
+      tagBar.hidden = false;
+      tagBar.innerHTML = `
+        <span class="vr-tag-label">标签筛选</span>
+        <button class="tag-chip ${state.vrTag === "" ? "active" : ""}" data-vr-tag="">全部</button>
+        ${sortedTags.map(([tag, cnt]) =>
+          `<button class="tag-chip ${state.vrTag === tag ? "active" : ""}" data-vr-tag="${esc(tag)}">${esc(tag)} <i>${cnt}</i></button>`
+        ).join("")}
+      `;
+    } else {
+      tagBar.hidden = true;
+      tagBar.innerHTML = "";
+    }
+
+    // Dropzone hint
+    const targetTopicLabel = (state.vrTopic !== "__all__" && state.vrTopic !== "__root__")
+      ? `${tabDef.dirName} / ${state.vrTopic}`
+      : `${tabDef.dirName}（根目录）`;
+    $("#vrDropHint").textContent = `目标目录：${targetTopicLabel} · 只增不删，同名自动加序号不覆盖原文件`;
+
+    // Main Image Grid
+    const filtered = getFilteredVrImages(state.vrTab);
+    const gridWrap = $("#vrGridWrap");
+    if (!ready) {
+      gridWrap.innerHTML = `<div class="sec-empty"><p>请先完成上方「视觉参考库」公共 NAS 路径配置与初始化。</p></div>`;
+    } else if (!filtered.length) {
+      const hasFilter = !!(state.search.trim() || state.vrTag);
+      gridWrap.innerHTML = `
+        <div class="sec-empty">
+          <p>${hasFilter
+            ? "当前筛选条件下没有匹配的视觉参考图，可清空搜索词或标签筛选。"
+            : `「${tabDef.label} · ${state.vrTopic === "__all__" ? "全部" : (state.vrTopic === "__root__" ? "根目录" : state.vrTopic)}」暂无图片。可直接将本地图片拖拽到此区域上传，或点击「↑ 上传参考图」。`
+          }</p>
+          <div style="margin-top:12px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap">
+            ${hasFilter ? `<button class="btn sm" id="vrClearFilterBtn">清空筛选</button>` : ""}
+            <button class="btn sm primary" id="vrEmptyUploadBtn">↑ 上传参考图</button>
+          </div>
+        </div>
+      `;
+      const clr = $("#vrClearFilterBtn");
+      if (clr) clr.onclick = () => { state.vrTag = ""; setSearchQuery(""); renderVisualRefView(); };
+      const upBtn = $("#vrEmptyUploadBtn");
+      if (upBtn) upBtn.onclick = () => openUploadModal({
+        mode: "visualRef",
+        vrSection: state.vrTab,
+        vrTopic: (state.vrTopic !== "__all__" && state.vrTopic !== "__root__") ? state.vrTopic : ""
+      });
+    } else {
+      const gridClass = tabDef.scene ? "img-grid wide" : "img-grid";
+      gridWrap.innerHTML = `<div class="${gridClass}">${filtered.map(img => renderVrImageCard(img, tabDef)).join("")}</div>`;
+    }
+
+    // Legacy product-owned reference images (Scheme A)
+    const legacyItems = [];
+    const q = state.search.trim().toLowerCase();
+    for (const prod of state.products) {
+      const arr = (prod.sections && prod.sections[state.vrTab]) || [];
+      for (const img of arr) {
+        if (q) {
+          const m = getImageMeta(prod, img.relPath);
+          const hay = [prod.displayName, prod.folderName, img.name, m.label, m.desc, ...(m.tags || [])].join(" ").toLowerCase();
+          if (!hay.includes(q)) continue;
+        }
+        legacyItems.push({ prod, img });
+      }
+    }
+    const legacyWrap = $("#vrLegacyWrap");
+    if (legacyItems.length) {
+      const gridClass = tabDef.scene ? "img-grid wide" : "img-grid";
+      legacyWrap.innerHTML = `
+        <details class="vr-legacy-box">
+          <summary>
+            <span>各产品目录中已有的${esc(tabDef.label)}参考图（${legacyItems.length} 张）</span>
+            <span>兼容老数据 · 点击展开查看来源产品</span>
+          </summary>
+          <div class="vr-legacy-body">
+            <div class="${gridClass}">
+              ${legacyItems.map(({ prod, img }) => {
+                const m = getImageMeta(prod, img.relPath);
+                const lbl = m.label || img.stem;
+                const frameClass = tabDef.light ? "img-frame light" : "img-frame scene-ratio";
+                return `
+                  <div class="img-card">
+                    <div class="${frameClass}" data-vr-legacy-prod="${esc(prod.key)}" data-vr-legacy-rel="${esc(img.relPath)}" data-vr-legacy-sec="${esc(tabDef.key)}" title="点击查看大图">
+                      <span class="size-pill">${formatBytes(img.size)}</span>
+                      <span class="legacy-prod-pill" title="来源产品：${esc(prod.displayName)}">来源：${esc(prod.displayName)}</span>
+                      <img src="${thumbUrl(img.absPath, 900, 0)}" loading="lazy" decoding="async" alt="${esc(lbl)}" />
+                    </div>
+                    <div class="img-meta">
+                      <div class="img-label-row">
+                        <div style="min-width:0;flex:1">
+                          <span class="img-label-main">${esc(lbl)}</span>
+                          <span class="img-label-sub">${esc(prod.catName)} / ${esc(img.name)}</span>
+                        </div>
+                      </div>
+                      <div class="img-actions">
+                        <button class="btn xs" data-vr-jump-prod="${esc(prod.key)}" data-vr-jump-sec="sec-${esc(tabDef.key)}">打开所属产品</button>
+                        <button class="btn xs ghost" data-copy-img-path="${esc(img.absPath)}">路径</button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        </details>
+      `;
+    } else {
+      legacyWrap.innerHTML = "";
+    }
+  }
+
+  async function saveVisualRefMeta(relPath, patch, toastMsg = "") {
+    const res = await apiPost("/api/visual-ref-meta", { relPath, patch });
+    if (res && res.imageMeta) {
+      state.visualRef.imageMeta = res.imageMeta;
+      state.config.visualRef = state.config.visualRef || { nasPath: state.visualRef.nasPath || "", imageMeta: {} };
+      state.config.visualRef.imageMeta = res.imageMeta;
+    }
+    if (state.activeView === "visualref") renderVisualRefView();
+    if (toastMsg) showToast(toastMsg);
+    return res;
+  }
+
+  async function promptCreateVrTopic(sectionKey = state.vrTab) {
+    const vr = state.visualRef || {};
+    if (!vr.configured || !vr.reachable) {
+      showToast("请先配置并初始化视觉参考库 NAS 目录");
+      return null;
+    }
+    const tabDef = getVrTabDef(sectionKey);
+    const name = window.prompt(`在「${tabDef.label} (${tabDef.dirName})」下新建二级主题文件夹名（如：礼盒手持 / 中式茶桌）：`);
+    if (name === null) return null;
+    const cleaned = name.trim();
+    if (!cleaned) {
+      showToast("主题名称不能为空");
+      return null;
+    }
+    try {
+      await apiPost("/api/mkdir/visual-ref", { section: tabDef.key, topicName: cleaned });
+      showToast(`已创建主题文件夹：${tabDef.dirName}/${cleaned}`);
+      await loadInitial(false);
+      if (state.activeView === "visualref" && state.vrTab === tabDef.key) {
+        state.vrTopic = cleaned;
+        renderVisualRefView();
+      }
+      return cleaned;
+    } catch (err) {
+      showToast("创建主题失败：" + err.message);
+      return null;
+    }
+  }
+
+  async function uploadFilesDirectlyToVisualRef(fileList) {
+    const vr = state.visualRef || {};
+    if (!vr.configured || !vr.reachable) {
+      showToast("请先配置并初始化视觉参考库目录");
+      return;
+    }
+    const { accepted, rejected } = filterAllowedImageFiles(fileList);
+    if (rejected.length) {
+      showToast(`已跳过 ${rejected.length} 个不支持的文件`);
+    }
+    if (!accepted.length) return;
+
+    const section = state.vrTab;
+    const topic = (state.vrTopic !== "__all__" && state.vrTopic !== "__root__") ? state.vrTopic : "";
+    let ok = 0;
+    let renamedCount = 0;
+    let fail = 0;
+    for (let i = 0; i < accepted.length; i++) {
+      const f = accepted[i];
+      showToast(`上传到视觉参考库 ${i + 1} / ${accepted.length}：${f.name}`);
+      try {
+        const res = await apiUploadFile({
+          scope: "visualRef",
+          section,
+          topic,
+          filename: f.name
+        }, f);
+        ok++;
+        if (res && res.renamed) renamedCount++;
+      } catch {
+        fail++;
+      }
+    }
+    await loadInitial(false);
+    renderVisualRefView();
+    const renameHint = renamedCount ? `（${renamedCount} 张同名已自动加序号）` : "";
+    if (fail) {
+      showToast(`上传完成：成功 ${ok} 张，失败 ${fail} 张${renameHint}`);
+    } else {
+      showToast(`已安全上传 ${ok} 张图片到视觉参考库${renameHint}`);
+    }
   }
 
   /* ---------- Product Detail Sheet ---------- */
@@ -2265,8 +3412,9 @@
           ${activeTags.length ? `<div class="model-active-tags">${activeTags.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}
           <div class="model-card-actions">
             <button class="btn xs ai-mini" data-ai-tag-model-group="${esc(group.name)}" ${imgs.length ? "" : "disabled"} title="一键识别该模特文件夹内的全部图片">✦ AI 识别</button>
-            <button class="btn xs" data-edit-model-group="${esc(group.name)}" title="编辑该模特分组的气质与备注">✎ 编辑备注</button>
-            <button class="btn xs" ${activeImg ? `data-edit-img-meta="${esc(activeImg.relPath)}"` : "disabled"} title="快捷编辑当前主图的视角标签与标签词">✎ 当前图标签</button>
+            <button class="btn xs" data-upload-model-group="${esc(group.name)}" title="直接上传照片到该模特子文件夹">↑ 传图</button>
+            <button class="btn xs" data-edit-model-group="${esc(group.name)}" title="编辑该模特分组的气质与备注">✎ 备注</button>
+            <button class="btn xs" ${activeImg ? `data-edit-img-meta="${esc(activeImg.relPath)}"` : "disabled"} title="快捷编辑当前主图的视角标签与标签词">✎ 标签</button>
             <button class="btn xs ghost" ${activeImg ? `data-copy-img-path="${esc(activeImg.absPath)}"` : "disabled"} title="复制当前主图对应的 NAS 原图路径">路径</button>
           </div>
         </div>
@@ -2514,7 +3662,7 @@
             <div class="kv-row"><span>文件夹名</span><b title="${esc(prod.folderName)}">${esc(prod.folderName)}</b></div>
             <div class="kv-row"><span>所属分类</span><b>${esc(prod.catName)}</b></div>
             <div class="kv-row"><span>封面来源</span><b title="${esc(prod.cover?.relPath || "")}">${esc(prod.cover ? prod.cover.relPath : "暂无")}</b></div>
-            <div class="kv-row"><span>图片总计</span><b>${prod.assetCount || 0} 张（NAS 只读）</b></div>
+            <div class="kv-row"><span>图片总计</span><b>${prod.assetCount || 0} 张（NAS 只增不删）</b></div>
           </div>
           ${paletteColors.length ? `<div class="mini-palette">${paletteColors.map(c => `<span style="background:${esc(c.hex)}" title="${esc(c.name)} ${esc(c.hex)}"></span>`).join("")}</div>` : ""}
         </div>
@@ -2526,6 +3674,7 @@
           <h3 class="sec-title">白底图</h3>
           <span class="sec-subpath" data-copy-path="${esc(whiteSubPath)}" title="点击复制目录路径">01-white-bg · ${counts.white || 0} 张</span>
           <div class="sec-actions">
+            <button class="btn sm" data-upload-section="white">↑ 上传</button>
             ${(counts.white || 0) > 0 ? `<button class="btn sm accent-trigger" data-ai-tag-section="white">✦ AI 识别本板块</button>` : ""}
           </div>
         </div>
@@ -2538,6 +3687,7 @@
           <h3 class="sec-title">配色方案</h3>
           <span class="sec-subpath" data-copy-path="${esc(paletteSubPath)}" title="点击复制目录路径">02-palette · ${paletteColors.length} 色</span>
           <div class="sec-actions">
+            <button class="btn sm" data-upload-section="palette">↑ 上传</button>
             ${(counts.palette || 0) > 0 ? `<button class="btn sm accent-trigger" data-ai-tag-section="palette">✦ AI 识别色卡图</button>` : ""}
             <button class="btn sm" id="extractPaletteBtn" ${hasExtractSource ? "" : "disabled"}>✦ 从封面自动吸色</button>
             <button class="btn sm" id="addPaletteBtn">＋ 添加色值</button>
@@ -2554,6 +3704,8 @@
           <h3 class="sec-title">模特参考</h3>
           <span class="sec-subpath" data-copy-path="${esc(modelsSubPath)}" title="点击复制目录路径">03-models · ${counts.models || 0} 张</span>
           <div class="sec-actions">
+            <button class="btn sm" id="sheetNewModelBtn">＋ 新建模特</button>
+            <button class="btn sm" data-upload-section="models">↑ 上传</button>
             ${(counts.models || 0) > 0 ? `<button class="btn sm accent-trigger" data-ai-tag-section="models">✦ AI 识别本板块</button>` : ""}
           </div>
         </div>
@@ -2566,6 +3718,7 @@
           <h3 class="sec-title">姿势参考</h3>
           <span class="sec-subpath" data-copy-path="${esc(posesSubPath)}" title="点击复制目录路径">04-poses · ${counts.poses || 0} 张</span>
           <div class="sec-actions">
+            <button class="btn sm" data-upload-section="poses">↑ 上传</button>
             ${(counts.poses || 0) > 0 ? `<button class="btn sm accent-trigger" data-ai-tag-section="poses">✦ AI 识别本板块</button>` : ""}
           </div>
         </div>
@@ -2578,6 +3731,7 @@
           <h3 class="sec-title">发型参考</h3>
           <span class="sec-subpath" data-copy-path="${esc(hairSubPath)}" title="点击复制目录路径">05-hair · ${counts.hair || 0} 张</span>
           <div class="sec-actions">
+            <button class="btn sm" data-upload-section="hair">↑ 上传</button>
             ${(counts.hair || 0) > 0 ? `<button class="btn sm accent-trigger" data-ai-tag-section="hair">✦ AI 识别本板块</button>` : ""}
           </div>
         </div>
@@ -2590,6 +3744,7 @@
           <h3 class="sec-title">场景参考</h3>
           <span class="sec-subpath" data-copy-path="${esc(scenesSubPath)}" title="点击复制目录路径">06-scenes · ${counts.scenes || 0} 张</span>
           <div class="sec-actions">
+            <button class="btn sm" data-upload-section="scenes">↑ 上传</button>
             ${(counts.scenes || 0) > 0 ? `<button class="btn sm accent-trigger" data-ai-tag-section="scenes">✦ AI 识别本板块</button>` : ""}
           </div>
         </div>
@@ -2852,9 +4007,25 @@
     if (!items.length) return;
     const idx = Math.max(0, items.findIndex(i => i.relPath === relPath));
     state.lightbox = {
+      mode: "product",
       items,
       index: idx,
       productKey: prodKey,
+      lightBg: isLightSection(items[idx].sectionKey)
+    };
+    renderLightbox();
+    $("#lightboxOverlay").classList.add("open");
+    syncBodyLock();
+  }
+
+  function openVisualRefLightbox(items, relPath) {
+    if (!items || !items.length) return;
+    const idx = Math.max(0, items.findIndex(i => i.relPath === relPath));
+    state.lightbox = {
+      mode: "visualRef",
+      items,
+      index: idx,
+      productKey: null,
       lightBg: isLightSection(items[idx].sectionKey)
     };
     renderLightbox();
@@ -2869,11 +4040,13 @@
 
   function renderLightbox() {
     const lb = state.lightbox;
-    const prod = getProduct(lb.productKey);
     const img = lb.items[lb.index];
-    if (!prod || !img) return;
-    const m = getImageMeta(prod, img.relPath);
-    const isCover = !!(prod.cover && prod.cover.relPath === img.relPath);
+    if (!img) return;
+    const isVr = lb.mode === "visualRef";
+    const prod = isVr ? null : getProduct(lb.productKey);
+    if (!isVr && !prod) return;
+    const m = isVr ? getVisualRefImageMeta(img.relPath) : getImageMeta(prod, img.relPath);
+    const isCover = !isVr && !!(prod.cover && prod.cover.relPath === img.relPath);
 
     $("#lbStage").classList.toggle("light", lb.lightBg);
     $("#lbBgToggle").textContent = lb.lightBg ? "切换深底" : "切换浅底";
@@ -2894,12 +4067,13 @@
     $("#lbTagsInput").value = Array.isArray(m.tags) ? m.tags.join(", ") : "";
     $("#lbDescInput").value = m.desc || "";
     const coverBtn = $("#lbSetCoverBtn");
-    const allowCover = img.sectionKey === "white";
+    const allowCover = !isVr && img.sectionKey === "white";
     coverBtn.hidden = !allowCover;
     if (allowCover) {
       coverBtn.textContent = isCover ? "★ 当前已是产品封面" : "设为产品封面";
       coverBtn.classList.toggle("primary", isCover);
     }
+    $("#lbExtractPaletteBtn").hidden = isVr;
     $("#lbPrev").style.display = lb.items.length > 1 ? "" : "none";
     $("#lbNext").style.display = lb.items.length > 1 ? "" : "none";
   }
@@ -2913,9 +4087,37 @@
   }
 
   /* ---------- Directory / Sync Modal ---------- */
+  function updateSyncVrBadge() {
+    const badge = $("#syncVrBadge");
+    if (!badge) return;
+    const curInput = ($("#syncVrPath").value || "").trim();
+    const vr = state.visualRef || defaultVisualRefState();
+    if (!curInput) {
+      badge.className = "status-badge";
+      badge.textContent = "未配置";
+      return;
+    }
+    if (vr.configured && vr.nasPath === curInput) {
+      if (vr.reachable) {
+        badge.className = "status-badge ok";
+        badge.textContent = `● 已连通 · 共 ${vr.totalImages || 0} 张参考图`;
+      } else {
+        badge.className = "status-badge err";
+        badge.textContent = `● 路径不可达 · ${vr.error || "无法访问"}`;
+      }
+    } else {
+      badge.className = "status-badge";
+      badge.textContent = "待保存或一键建空目录";
+    }
+  }
+
   async function openSyncModal(opts = {}) {
     state.draftCategories = (state.config.categories || []).map(c => ({ ...c }));
     renderSyncRows();
+    const vrPath = (state.config.visualRef && state.config.visualRef.nasPath) || state.visualRef?.nasPath || "";
+    $("#syncVrPath").value = vrPath;
+    $("#syncVrPath").placeholder = suggestVisualRefPath() || "\\\\188.188.188.188\\共享目录\\产品详情\\视觉参考库";
+    updateSyncVrBadge();
     const ai = state.config.visionAi || { baseUrl: "http://127.0.0.1:11434/v1", apiKey: "", model: "" };
     $("#aiBaseUrl").value = ai.baseUrl || "http://127.0.0.1:11434/v1";
     $("#aiApiKey").value = ai.apiKey || "";
@@ -2927,7 +4129,19 @@
     $("#folderSpecTree").textContent = FOLDER_SPEC_TEXT;
     $("#syncOverlay").classList.add("open");
     syncBodyLock();
-    if (opts.focusAi) {
+    if (opts.focusVisualRef) {
+      requestAnimationFrame(() => {
+        const sec = $("#syncVisualRefSection");
+        sec.scrollIntoView({ behavior: "smooth", block: "center" });
+        sec.classList.add("ai-highlight");
+        setTimeout(() => sec.classList.remove("ai-highlight"), 2000);
+        if (!$("#syncVrPath").value.trim()) {
+          const suggested = suggestVisualRefPath();
+          if (suggested) $("#syncVrPath").value = suggested;
+        }
+        $("#syncVrPath").focus();
+      });
+    } else if (opts.focusAi) {
       requestAnimationFrame(() => {
         const sec = $("#syncAiSection");
         sec.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -3074,12 +4288,326 @@
     }
   }
 
+  /* ---------- Upload Modal & Quick Mkdir Modal ---------- */
+  function openUploadModal(opts = {}) {
+    if (!state.online) {
+      showToast("本地服务未连接，请先启动 serve.py");
+      return;
+    }
+    const up = state.upload;
+    up.mode = opts.mode || (state.activeView === "visualref" ? "visualRef" : "product");
+    up.files = [];
+    up.uploading = false;
+
+    const firstCat = state.categories.find(c => c.reachable) || state.categories[0];
+    up.catId = opts.catId || (state.activeCatId !== "all" ? state.activeCatId : (firstCat ? firstCat.id : ""));
+    up.folderName = opts.folderName || "";
+    up.section = opts.section || "white";
+    up.subgroup = opts.subgroup || "";
+    up.vrSection = opts.vrSection || state.vrTab || "poses";
+    up.vrTopic = opts.vrTopic !== undefined ? opts.vrTopic : ((state.vrTopic !== "__all__" && state.vrTopic !== "__root__") ? state.vrTopic : "");
+
+    $("#upProgressWrap").hidden = true;
+    renderUploadModal();
+    $("#uploadOverlay").classList.add("open");
+    syncBodyLock();
+  }
+
+  function closeUploadModal() {
+    if (state.upload.uploading) {
+      showToast("正在上传中，请等待当前批次完成");
+      return;
+    }
+    $("#uploadOverlay").classList.remove("open");
+    syncBodyLock();
+  }
+
+  function renderUploadModal() {
+    const up = state.upload;
+    $$("#upModeSwitch button").forEach(b => b.classList.toggle("active", b.dataset.upMode === up.mode));
+    $("#upProductFields").hidden = up.mode !== "product";
+    $("#upVisualRefFields").hidden = up.mode !== "visualRef";
+
+    // Product selectors
+    const cats = state.categories || [];
+    const catSel = $("#upCatSelect");
+    catSel.innerHTML = cats.length
+      ? cats.map(c => `<option value="${esc(c.id)}">${esc(c.name)}${c.reachable ? "" : "（不可达）"}</option>`).join("")
+      : `<option value="">暂无分类</option>`;
+    if (cats.some(c => c.id === up.catId)) catSel.value = up.catId;
+    else if (cats.length) { up.catId = cats[0].id; catSel.value = up.catId; }
+    else up.catId = "";
+
+    const catProds = state.products.filter(p => p.catId === up.catId);
+    const prodSel = $("#upProdSelect");
+    prodSel.innerHTML = catProds.length
+      ? catProds.map(p => `<option value="${esc(p.folderName)}">${esc(p.displayName)}${p.displayName !== p.folderName ? ` (${esc(p.folderName)})` : ""}</option>`).join("")
+      : `<option value="">该分类暂无产品（点右侧 ＋ 新建产品）</option>`;
+    if (catProds.some(p => p.folderName === up.folderName)) prodSel.value = up.folderName;
+    else if (catProds.length) { up.folderName = catProds[0].folderName; prodSel.value = up.folderName; }
+    else up.folderName = "";
+
+    $("#upSecSelect").value = up.section;
+    const showModelGroup = up.mode === "product" && up.section === "models";
+    $("#upModelGroupWrap").hidden = !showModelGroup;
+    if (showModelGroup) {
+      const curProd = catProds.find(p => p.folderName === up.folderName);
+      const groups = (curProd && curProd.sections && curProd.sections.models && curProd.sections.models.groups) || [];
+      const mgSel = $("#upModelGroupSelect");
+      mgSel.innerHTML = `<option value="">03-models 根目录（散图）</option>`
+        + groups.map(g => `<option value="${esc(g.name)}">${esc(g.name)}（${(g.images || []).length} 张）</option>`).join("");
+      if (up.subgroup && groups.some(g => g.name === up.subgroup)) mgSel.value = up.subgroup;
+      else { up.subgroup = ""; mgSel.value = ""; }
+    }
+
+    // Visual Ref selectors
+    $("#upVrSecSelect").value = up.vrSection;
+    const vrSec = getVrSectionData(up.vrSection);
+    const vrTopics = vrSec.topics || [];
+    const topicSel = $("#upVrTopicSelect");
+    topicSel.innerHTML = `<option value="">根目录（未分组）</option>`
+      + vrTopics.map(t => `<option value="${esc(t.name)}">${esc(t.name)}（${(t.images || []).length} 张）</option>`).join("");
+    if (up.vrTopic && vrTopics.some(t => t.name === up.vrTopic)) topicSel.value = up.vrTopic;
+    else { up.vrTopic = ""; topicSel.value = ""; }
+
+    // Target path preview & validity
+    let targetPath = "";
+    let targetValid = false;
+    if (up.mode === "product") {
+      const cat = cats.find(c => c.id === up.catId);
+      const secDir = PROD_SEC_DIR_MAP[up.section] || "01-white-bg";
+      if (cat && cat.reachable && up.folderName) {
+        let p = joinNasPath(joinNasPath(cat.nasPath, up.folderName), secDir);
+        if (up.section === "models" && up.subgroup) p = joinNasPath(p, up.subgroup);
+        targetPath = p;
+        targetValid = true;
+      } else if (!cat || !cat.reachable) {
+        targetPath = "当前分类 NAS 目录不可达，请先在「目录 / 同步」中检查";
+      } else {
+        targetPath = "请先选择产品，或点击「＋ 新建产品」一键创建产品标准目录";
+      }
+    } else {
+      const vr = state.visualRef || defaultVisualRefState();
+      const tabDef = getVrTabDef(up.vrSection);
+      if (vr.configured && vr.reachable) {
+        let p = joinNasPath(vr.nasPath, tabDef.dirName);
+        if (up.vrTopic) p = joinNasPath(p, up.vrTopic);
+        targetPath = p;
+        targetValid = true;
+      } else {
+        targetPath = "视觉参考库尚未配置或目录不可达，请先在「视觉参考库」或「目录 / 同步」中初始化";
+      }
+    }
+    $("#upTargetPath").textContent = targetPath;
+    $("#upTargetPath").style.color = targetValid ? "#d6dce2" : "var(--warn)";
+
+    renderUploadFileList(targetValid);
+  }
+
+  function renderUploadFileList(targetValid = true) {
+    const up = state.upload;
+    const wrap = $("#upFileListWrap");
+    if (!up.files.length) {
+      wrap.hidden = true;
+      $("#upFileList").innerHTML = "";
+      $("#upStartBtn").disabled = true;
+      $("#upStartBtn").textContent = "开始上传";
+      return;
+    }
+    wrap.hidden = false;
+    const totalBytes = up.files.reduce((s, f) => s + (f.file?.size || 0), 0);
+    $("#upFileSummary").textContent = `待上传 ${up.files.length} 张 · 共 ${formatBytes(totalBytes)}`;
+    $("#upFileList").innerHTML = up.files.map((item, idx) => {
+      let stateHtml = "";
+      if (item.status === "ok") {
+        stateHtml = `<span class="up-file-state ok">${item.renamed ? `✓ 重命名为 ${esc(item.savedName)}` : "✓ 已上传"}</span>`;
+      } else if (item.status === "err") {
+        stateHtml = `<span class="up-file-state err" title="${esc(item.error || "")}">✕ 失败</span>`;
+      } else if (item.status === "uploading") {
+        stateHtml = `<span class="up-file-state" style="color:var(--accent)">上传中…</span>`;
+      }
+      return `
+        <div class="up-file-item">
+          <span class="up-file-name" title="${esc(item.file.name)}">${esc(item.file.name)}</span>
+          <span class="up-file-size">${formatBytes(item.file.size)}</span>
+          ${stateHtml}
+          ${!up.uploading ? `<button type="button" class="btn xs ghost" data-up-rm="${idx}" title="移除">✕</button>` : ""}
+        </div>
+      `;
+    }).join("");
+    const pendingCount = up.files.filter(x => x.status !== "ok").length;
+    $("#upStartBtn").disabled = up.uploading || !targetValid || pendingCount === 0;
+    $("#upStartBtn").textContent = up.uploading ? "上传中…" : `开始上传（${pendingCount} 张）`;
+  }
+
+  function addUploadFiles(fileList) {
+    const { accepted, rejected } = filterAllowedImageFiles(fileList);
+    if (rejected.length) {
+      showToast(`已跳过 ${rejected.length} 个文件（仅支持 ≤50MB 图片）`);
+    }
+    for (const f of accepted) {
+      state.upload.files.push({ file: f, status: "pending", savedName: "", renamed: false, error: "" });
+    }
+    renderUploadModal();
+  }
+
+  async function startBatchUpload() {
+    const up = state.upload;
+    const pending = up.files.filter(x => x.status !== "ok");
+    if (!pending.length || up.uploading) return;
+
+    up.uploading = true;
+    const progWrap = $("#upProgressWrap");
+    const progFill = $("#upProgressFill");
+    const progText = $("#upProgressText");
+    progWrap.hidden = false;
+    progFill.style.width = "0%";
+    renderUploadModal();
+
+    let done = 0;
+    let ok = 0;
+    let renamed = 0;
+    let fail = 0;
+
+    for (const item of pending) {
+      item.status = "uploading";
+      progText.textContent = `上传中 ${done + 1} / ${pending.length}：${item.file.name}`;
+      renderUploadFileList(true);
+      try {
+        const params = up.mode === "product"
+          ? {
+              scope: "product",
+              catId: up.catId,
+              folderName: up.folderName,
+              section: up.section,
+              subgroup: up.section === "models" ? up.subgroup : "",
+              filename: item.file.name
+            }
+          : {
+              scope: "visualRef",
+              section: up.vrSection,
+              topic: up.vrTopic,
+              filename: item.file.name
+            };
+        const res = await apiUploadFile(params, item.file);
+        item.status = "ok";
+        item.savedName = res.savedName || item.file.name;
+        item.renamed = !!res.renamed;
+        ok++;
+        if (res.renamed) renamed++;
+      } catch (err) {
+        item.status = "err";
+        item.error = err.message || "上传失败";
+        fail++;
+      }
+      done++;
+      progFill.style.width = `${Math.round((done / pending.length) * 100)}%`;
+      renderUploadFileList(true);
+    }
+
+    up.uploading = false;
+    progText.textContent = fail
+      ? `完成：成功 ${ok} 张，失败 ${fail} 张${renamed ? `（${renamed} 张同名自动顺延）` : ""}`
+      : `全部 ${ok} 张上传成功${renamed ? `（${renamed} 张同名自动顺延）` : ""}`;
+
+    await loadInitial(false);
+    if (state.activeView === "visualref") renderVisualRefView();
+    renderUploadModal();
+
+    const renameHint = renamed ? `（${renamed} 张同名已自动加序号）` : "";
+    if (fail) {
+      showToast(`上传完成：成功 ${ok} 张，失败 ${fail} 张${renameHint}`);
+    } else {
+      showToast(`已成功上传 ${ok} 张素材${renameHint}`);
+      up.files = [];
+      closeUploadModal();
+    }
+  }
+
+  async function promptCreateModelFolder(catId, folderName) {
+    const name = window.prompt("请输入新建模特文件夹名称（如：知性女模特A）：");
+    if (name === null) return null;
+    const cleaned = name.trim();
+    if (!cleaned) { showToast("模特名称不能为空"); return null; }
+    try {
+      await apiPost("/api/mkdir/model", { catId, folderName, modelName: cleaned });
+      showToast(`已创建模特文件夹：03-models/${cleaned}`);
+      await loadInitial(false);
+      return cleaned;
+    } catch (err) {
+      showToast("创建模特文件夹失败：" + err.message);
+      return null;
+    }
+  }
+
+  function updateQuickProdPreview() {
+    const catId = $("#qpCatSelect").value;
+    const name = ($("#qpNameInput").value || "").trim();
+    const cat = state.categories.find(c => c.id === catId);
+    if (cat && name) {
+      $("#qpPathPreview").textContent = `${joinNasPath(cat.nasPath, name)}  （含 01-white-bg … 07-prompts 共 7 个标准空目录）`;
+    } else if (cat) {
+      $("#qpPathPreview").textContent = `${joinNasPath(cat.nasPath, "<产品名>")}  （含 01-white-bg … 07-prompts）`;
+    } else {
+      $("#qpPathPreview").textContent = "请先在「目录 / 同步」中配置可用的分类 NAS 目录";
+    }
+  }
+
+  function openQuickProdModal(preselectCatId = "") {
+    if (!state.online) {
+      showToast("本地服务未连接，请先启动 serve.py");
+      return;
+    }
+    const cats = state.categories || [];
+    const sel = $("#qpCatSelect");
+    sel.innerHTML = cats.length
+      ? cats.map(c => `<option value="${esc(c.id)}">${esc(c.name)}${c.reachable ? "" : "（不可达）"}</option>`).join("")
+      : `<option value="">暂无分类</option>`;
+    const targetCat = preselectCatId && cats.some(c => c.id === preselectCatId)
+      ? preselectCatId
+      : (state.activeCatId !== "all" && cats.some(c => c.id === state.activeCatId)
+          ? state.activeCatId
+          : ((cats.find(c => c.reachable) || cats[0])?.id || ""));
+    if (targetCat) sel.value = targetCat;
+    $("#qpNameInput").value = "";
+    updateQuickProdPreview();
+    $("#quickProdOverlay").classList.add("open");
+    syncBodyLock();
+    setTimeout(() => $("#qpNameInput").focus(), 40);
+  }
+
+  function closeQuickProdModal() {
+    $("#quickProdOverlay").classList.remove("open");
+    syncBodyLock();
+  }
+
+  function syncSearchUI() {
+    const hasVal = Boolean($("#searchInput").value);
+    const clearBtn = $("#searchClearBtn");
+    const kbd = $("#searchKbd");
+    if (clearBtn) clearBtn.hidden = !hasVal;
+    if (kbd) kbd.hidden = hasVal;
+  }
+
+  function setSearchQuery(val) {
+    state.search = val;
+    $("#searchInput").value = val;
+    syncSearchUI();
+  }
+
+  function focusSearchInput() {
+    const el = $("#searchInput");
+    if (!el) return;
+    el.focus();
+    el.select();
+  }
+
   /* ---------- Event Delegation ---------- */
   $("#brandHome").onclick = (e) => {
     e.preventDefault();
     state.activeCatId = "all";
-    state.search = "";
-    $("#searchInput").value = "";
+    setSearchQuery("");
+    switchMainView("library");
     renderCategoryChips();
     renderGrid();
   };
@@ -3089,24 +4617,343 @@
       const nav = btn.dataset.nav;
       if (nav === "copylib") { openCopyModal(); return; }
       if (nav === "library") {
-        $$(".topnav button").forEach(b => b.classList.toggle("active", b === btn));
+        switchMainView("library");
         closeSheet();
         return;
+      }
+      if (nav === "visualref") {
+        switchMainView("visualref");
+        return;
+      }
+      if (state.activeView !== "library") {
+        switchMainView("library");
       }
       const targetProd = getProduct(state.openProductKey) || state.products[0];
       if (!targetProd) {
         showToast("当前暂无已同步产品，请先在「目录 / 同步」中配置");
         return;
       }
-      const secMap = { models: "sec-models", prompts: "sec-prompts", mcp: "sec-mcp" };
+      const secMap = { models: "sec-models", prompts: "sec-prompts" };
       openSheet(targetProd.key, secMap[nav] || null);
     };
   });
 
+  $("#searchBox").addEventListener("click", (e) => {
+    if (e.target.closest("#searchClearBtn")) return;
+    $("#searchInput").focus();
+  });
+
   $("#searchInput").addEventListener("input", (e) => {
     state.search = e.target.value;
-    renderGrid();
+    syncSearchUI();
+    if (state.activeView === "visualref") {
+      renderVisualRefView();
+    } else {
+      renderGrid();
+    }
   });
+
+  $("#searchClearBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    setSearchQuery("");
+    if (state.activeView === "visualref") {
+      renderVisualRefView();
+    } else {
+      renderGrid();
+    }
+    $("#searchInput").focus();
+  });
+
+  $("#openUploadBtn").onclick = () => openUploadModal();
+  $("#quickNewProdBtn").onclick = () => openQuickProdModal();
+
+  // Visual Reference Library View events
+  $("#vrRefreshBtn").onclick = async () => {
+    await loadInitial(true);
+    renderVisualRefView();
+  };
+  $("#vrNewTopicBtn").onclick = () => promptCreateVrTopic(state.vrTab);
+  $("#vrUploadBtn").onclick = () => openUploadModal({
+    mode: "visualRef",
+    vrSection: state.vrTab,
+    vrTopic: (state.vrTopic !== "__all__" && state.vrTopic !== "__root__") ? state.vrTopic : ""
+  });
+  $("#vrAiStopBtn").onclick = () => stopAiTagQueue();
+  $("#vrAiTagBtn").onclick = () => {
+    if (!ensureVisionAiConfigured()) return;
+    const visible = getFilteredVrImages(state.vrTab);
+    if (!visible.length) { showToast("当前视图暂无可识别的参考图"); return; }
+    const untagged = visible.filter(img => !getVisualRefImageMeta(img.relPath).aiTagged);
+    if (untagged.length > 0) {
+      runVisualRefAiTagQueue(untagged);
+    } else if (window.confirm(`当前视图全部 ${visible.length} 张图已 AI 识别过，是否重新识别？`)) {
+      runVisualRefAiTagQueue(visible);
+    }
+  };
+
+  $("#vrTabs").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-vr-tab]");
+    if (!btn) return;
+    state.vrTab = btn.dataset.vrTab;
+    state.vrTopic = "__all__";
+    state.vrTag = "";
+    renderVisualRefView();
+  });
+
+  $("#vrTopicBar").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-vr-topic]");
+    if (!btn) return;
+    state.vrTopic = btn.dataset.vrTopic;
+    renderVisualRefView();
+  });
+
+  $("#vrTagBar").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-vr-tag]");
+    if (!btn) return;
+    const tag = btn.dataset.vrTag;
+    state.vrTag = state.vrTag === tag ? "" : tag;
+    renderVisualRefView();
+  });
+
+  $("#visualRefView").addEventListener("click", async (e) => {
+    const copyPathEl = e.target.closest("[data-copy-path]");
+    if (copyPathEl) {
+      copyText(copyPathEl.dataset.copyPath, "已复制 NAS 路径");
+      return;
+    }
+    const copyImgPath = e.target.closest("[data-copy-img-path]");
+    if (copyImgPath) {
+      copyText(copyImgPath.dataset.copyImgPath, "已复制 NAS 原图路径");
+      return;
+    }
+    const openLb = e.target.closest("[data-vr-open-lb]");
+    if (openLb) {
+      const items = getFilteredVrImages(state.vrTab);
+      openVisualRefLightbox(items, openLb.dataset.vrOpenLb);
+      return;
+    }
+    const editMeta = e.target.closest("[data-vr-edit-meta]");
+    if (editMeta) {
+      const rel = editMeta.dataset.vrEditMeta;
+      const cur = getVisualRefImageMeta(rel);
+      const label = window.prompt("编辑视觉参考图显示名（仅保存于本机配置）：", cur.label || "");
+      if (label === null) return;
+      const tagsRaw = window.prompt("编辑标签（逗号或空格分隔，可选）：", Array.isArray(cur.tags) ? cur.tags.join(", ") : "");
+      if (tagsRaw === null) return;
+      const nextMeta = { ...cur, label: label.trim(), tags: parseTags(tagsRaw), aiTagged: false };
+      const patchVal = (!nextMeta.label && !nextMeta.tags.length && !nextMeta.desc && !nextMeta.light && !nextMeta.props) ? null : nextMeta;
+      try {
+        await saveVisualRefMeta(rel, patchVal, "视觉参考图标签已保存");
+      } catch (err) {
+        showToast("保存失败：" + err.message);
+      }
+      return;
+    }
+    const aiRetag = e.target.closest("[data-vr-ai-retag]");
+    if (aiRetag) {
+      if (!ensureVisionAiConfigured()) return;
+      const rel = aiRetag.dataset.vrAiRetag;
+      const found = collectVrTabImages(state.vrTab).find(i => i.relPath === rel);
+      if (found) runVisualRefAiTagQueue([found]);
+      return;
+    }
+    const legacyLb = e.target.closest("[data-vr-legacy-prod]");
+    if (legacyLb) {
+      openLightbox(legacyLb.dataset.vrLegacyProd, legacyLb.dataset.vrLegacySec || "all", legacyLb.dataset.vrLegacyRel);
+      return;
+    }
+    const jumpProd = e.target.closest("[data-vr-jump-prod]");
+    if (jumpProd) {
+      switchMainView("library");
+      openSheet(jumpProd.dataset.vrJumpProd, jumpProd.dataset.vrJumpSec || null);
+    }
+  });
+
+  // Drag-and-drop direct upload on Visual Reference grid
+  (() => {
+    const dz = $("#vrDropZone");
+    let dragDepth = 0;
+    dz.addEventListener("dragenter", (e) => {
+      if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes("Files")) return;
+      e.preventDefault();
+      dragDepth++;
+      dz.classList.add("drag-over");
+    });
+    dz.addEventListener("dragover", (e) => {
+      if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes("Files")) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "copy";
+    });
+    dz.addEventListener("dragleave", (e) => {
+      if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes("Files")) return;
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) dz.classList.remove("drag-over");
+    });
+    dz.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      dragDepth = 0;
+      dz.classList.remove("drag-over");
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        await uploadFilesDirectlyToVisualRef(e.dataTransfer.files);
+      }
+    });
+  })();
+
+  // Upload Modal events
+  $("#closeUploadBtn").onclick = closeUploadModal;
+  $("#cancelUploadBtn").onclick = closeUploadModal;
+  $("#uploadOverlay").addEventListener("click", (e) => {
+    if (e.target === $("#uploadOverlay")) closeUploadModal();
+  });
+  $("#upModeSwitch").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-up-mode]");
+    if (!btn || state.upload.uploading) return;
+    state.upload.mode = btn.dataset.upMode;
+    renderUploadModal();
+  });
+  $("#upCatSelect").addEventListener("change", (e) => {
+    state.upload.catId = e.target.value;
+    state.upload.folderName = "";
+    state.upload.subgroup = "";
+    renderUploadModal();
+  });
+  $("#upProdSelect").addEventListener("change", (e) => {
+    state.upload.folderName = e.target.value;
+    state.upload.subgroup = "";
+    renderUploadModal();
+  });
+  $("#upSecSelect").addEventListener("change", (e) => {
+    state.upload.section = e.target.value;
+    if (state.upload.section !== "models") state.upload.subgroup = "";
+    renderUploadModal();
+  });
+  $("#upModelGroupSelect").addEventListener("change", (e) => {
+    state.upload.subgroup = e.target.value;
+    renderUploadModal();
+  });
+  $("#upVrSecSelect").addEventListener("change", (e) => {
+    state.upload.vrSection = e.target.value;
+    state.upload.vrTopic = "";
+    renderUploadModal();
+  });
+  $("#upVrTopicSelect").addEventListener("change", (e) => {
+    state.upload.vrTopic = e.target.value;
+    renderUploadModal();
+  });
+  $("#upNewProdBtn").onclick = async () => {
+    const catId = state.upload.catId;
+    const cat = state.categories.find(c => c.id === catId);
+    if (!cat || !cat.reachable) {
+      showToast("当前分类目录不可达，请先在「目录 / 同步」检查路径");
+      return;
+    }
+    const name = window.prompt(`在分类「${cat.name}」下新建产品文件夹名（将自动创建 7 个标准空子目录）：`);
+    if (name === null) return;
+    const cleaned = name.trim();
+    if (!cleaned) { showToast("产品名称不能为空"); return; }
+    try {
+      await apiPost("/api/mkdir/product", { catId, productName: cleaned });
+      showToast(`已创建产品目录「${cleaned}」及 7 个标准空子目录`);
+      await loadInitial(false);
+      state.upload.folderName = cleaned;
+      state.upload.subgroup = "";
+      renderUploadModal();
+    } catch (err) {
+      showToast("创建产品目录失败：" + err.message);
+    }
+  };
+  $("#upNewModelBtn").onclick = async () => {
+    if (!state.upload.catId || !state.upload.folderName) {
+      showToast("请先选择或新建产品");
+      return;
+    }
+    const created = await promptCreateModelFolder(state.upload.catId, state.upload.folderName);
+    if (created) {
+      state.upload.subgroup = created;
+      renderUploadModal();
+    }
+  };
+  $("#upNewTopicBtn").onclick = async () => {
+    const created = await promptCreateVrTopic(state.upload.vrSection);
+    if (created) {
+      state.upload.vrTopic = created;
+      renderUploadModal();
+    }
+  };
+  $("#upDropZone").onclick = () => { if (!state.upload.uploading) $("#upFileInput").click(); };
+  $("#upDropZone").addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && !state.upload.uploading) {
+      e.preventDefault();
+      $("#upFileInput").click();
+    }
+  });
+  $("#upDropZone").addEventListener("dragover", (e) => {
+    e.preventDefault();
+    if (!state.upload.uploading) $("#upDropZone").classList.add("drag-over");
+  });
+  $("#upDropZone").addEventListener("dragleave", () => $("#upDropZone").classList.remove("drag-over"));
+  $("#upDropZone").addEventListener("drop", (e) => {
+    e.preventDefault();
+    $("#upDropZone").classList.remove("drag-over");
+    if (!state.upload.uploading && e.dataTransfer?.files?.length) {
+      addUploadFiles(e.dataTransfer.files);
+    }
+  });
+  $("#upFileInput").addEventListener("change", (e) => {
+    if (e.target.files && e.target.files.length) {
+      addUploadFiles(e.target.files);
+      e.target.value = "";
+    }
+  });
+  $("#upFileList").addEventListener("click", (e) => {
+    const rm = e.target.closest("[data-up-rm]");
+    if (!rm || state.upload.uploading) return;
+    state.upload.files.splice(Number(rm.dataset.upRm), 1);
+    renderUploadModal();
+  });
+  $("#upClearFilesBtn").onclick = () => {
+    if (state.upload.uploading) return;
+    state.upload.files = [];
+    renderUploadModal();
+  };
+  $("#upStartBtn").onclick = () => startBatchUpload();
+
+  // Quick New Product Modal events
+  $("#closeQuickProdBtn").onclick = closeQuickProdModal;
+  $("#cancelQuickProdBtn").onclick = closeQuickProdModal;
+  $("#quickProdOverlay").addEventListener("click", (e) => {
+    if (e.target === $("#quickProdOverlay")) closeQuickProdModal();
+  });
+  $("#qpCatSelect").addEventListener("change", updateQuickProdPreview);
+  $("#qpNameInput").addEventListener("input", updateQuickProdPreview);
+  $("#qpNameInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); $("#confirmQuickProdBtn").click(); }
+  });
+  $("#confirmQuickProdBtn").onclick = async () => {
+    const catId = $("#qpCatSelect").value;
+    const productName = ($("#qpNameInput").value || "").trim();
+    if (!catId) { showToast("请先选择分类"); return; }
+    if (!productName) { showToast("请输入新产品文件夹名称"); $("#qpNameInput").focus(); return; }
+    const btn = $("#confirmQuickProdBtn");
+    btn.disabled = true;
+    btn.textContent = "创建中…";
+    try {
+      await apiPost("/api/mkdir/product", { catId, productName });
+      closeQuickProdModal();
+      showToast(`已创建产品「${productName}」及 7 个标准空子目录`);
+      await loadInitial(false);
+      if (state.activeCatId !== "all" && state.activeCatId !== catId) {
+        state.activeCatId = catId;
+        renderCategoryChips();
+        renderGrid();
+      }
+    } catch (err) {
+      showToast("创建失败：" + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "一键创建空目录";
+    }
+  };
 
   $("#catFilters").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-cat]");
@@ -3163,6 +5010,37 @@
   $("#sheetOverlay").addEventListener("click", async (e) => {
     const prod = getProduct(state.openProductKey);
     if (!prod) return;
+
+    if (e.target.closest("#sheetNewModelBtn")) {
+      const created = await promptCreateModelFolder(prod.catId, prod.folderName);
+      if (created && state.openProductKey === prod.key) {
+        renderSheet(prod.key);
+      }
+      return;
+    }
+
+    const upSecBtn = e.target.closest("[data-upload-section]");
+    if (upSecBtn) {
+      openUploadModal({
+        mode: "product",
+        catId: prod.catId,
+        folderName: prod.folderName,
+        section: upSecBtn.dataset.uploadSection
+      });
+      return;
+    }
+
+    const upModelGrpBtn = e.target.closest("[data-upload-model-group]");
+    if (upModelGrpBtn) {
+      openUploadModal({
+        mode: "product",
+        catId: prod.catId,
+        folderName: prod.folderName,
+        section: "models",
+        subgroup: upModelGrpBtn.dataset.uploadModelGroup
+      });
+      return;
+    }
 
     const modelPickBtn = e.target.closest("[data-model-pick-group]");
     if (modelPickBtn) {
@@ -3446,6 +5324,31 @@
     }
   };
 
+  $("#syncVrPath").addEventListener("input", updateSyncVrBadge);
+
+  $("#syncVrMkdirBtn").onclick = async () => {
+    const nasPath = ($("#syncVrPath").value || "").trim();
+    if (!nasPath) {
+      showToast("请先输入视觉参考库公共 NAS 目录路径");
+      $("#syncVrPath").focus();
+      return;
+    }
+    const btn = $("#syncVrMkdirBtn");
+    btn.disabled = true;
+    btn.textContent = "创建中…";
+    try {
+      await apiPost("/api/mkdir/visual-ref", { nasPath, savePath: true });
+      showToast("视觉参考库空目录结构已创建并保存");
+      await loadInitial(false);
+      updateSyncVrBadge();
+    } catch (err) {
+      showToast("创建失败：" + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "一键建空目录";
+    }
+  };
+
   $("#saveSyncBtn").onclick = async () => {
     collectDraftRowsFromDom();
     const cleaned = state.draftCategories.filter(c => c.name || c.nasPath);
@@ -3460,11 +5363,14 @@
       apiKey: $("#aiApiKey").value.trim(),
       model: $("#aiModel").value.trim()
     };
+    const visualRef = {
+      nasPath: ($("#syncVrPath").value || "").trim()
+    };
     const btn = $("#saveSyncBtn");
     btn.disabled = true;
     btn.textContent = "保存并同步中…";
     try {
-      await apiPost("/api/config", { categories: cleaned, visionAi });
+      await apiPost("/api/config", { categories: cleaned, visionAi, visualRef });
       closeSyncModal();
       await loadInitial(true);
     } catch (err) {
@@ -3556,12 +5462,25 @@
   $("#lbSaveMetaBtn").onclick = async () => {
     const lb = state.lightbox;
     const img = lb.items[lb.index];
-    const prod = getProduct(lb.productKey);
-    if (!img || !prod) return;
-    const cur = getImageMeta(prod, img.relPath);
+    if (!img) return;
     const label = $("#lbLabelInput").value.trim();
     const tags = parseTags($("#lbTagsInput").value);
     const desc = $("#lbDescInput").value.trim();
+    if (lb.mode === "visualRef") {
+      const cur = getVisualRefImageMeta(img.relPath);
+      const nextMeta = { ...cur, label, tags, desc, aiTagged: false };
+      const patchVal = (!label && !tags.length && !desc && !cur.light && !cur.props) ? null : nextMeta;
+      try {
+        await saveVisualRefMeta(img.relPath, patchVal, "视觉参考图标签已保存");
+        renderLightbox();
+      } catch (err) {
+        showToast("保存失败：" + err.message);
+      }
+      return;
+    }
+    const prod = getProduct(lb.productKey);
+    if (!prod) return;
+    const cur = getImageMeta(prod, img.relPath);
     const nextMeta = { ...cur, label, tags, desc, aiTagged: false };
     const patchVal = (!label && !tags.length && !desc) ? null : nextMeta;
     try {
@@ -3574,13 +5493,18 @@
   $("#lbRetagBtn").onclick = async () => {
     const lb = state.lightbox;
     const img = lb.items[lb.index];
-    if (!img || !lb.productKey) return;
+    if (!img) return;
+    if (lb.mode !== "visualRef" && !lb.productKey) return;
     if (!ensureVisionAiConfigured()) return;
     const btn = $("#lbRetagBtn");
     btn.disabled = true;
     btn.textContent = "✦ AI 识别中…";
     try {
-      await runAiTagQueue(lb.productKey, [img]);
+      if (lb.mode === "visualRef") {
+        await runVisualRefAiTagQueue([img]);
+      } else {
+        await runAiTagQueue(lb.productKey, [img]);
+      }
       renderLightbox();
     } finally {
       btn.disabled = false;
@@ -3590,7 +5514,7 @@
   $("#lbSetCoverBtn").onclick = async () => {
     const lb = state.lightbox;
     const img = lb.items[lb.index];
-    if (!img || !lb.productKey || img.sectionKey !== "white") return;
+    if (lb.mode === "visualRef" || !img || !lb.productKey || img.sectionKey !== "white") return;
     try {
       await saveProductMeta(lb.productKey, { coverRelPath: img.relPath }, "已设为产品封面");
       renderLightbox();
@@ -3601,28 +5525,56 @@
   $("#lbExtractPaletteBtn").onclick = async () => {
     const lb = state.lightbox;
     const img = lb.items[lb.index];
-    if (!img || !lb.productKey) return;
+    if (lb.mode === "visualRef" || !img || !lb.productKey) return;
     await extractPaletteFromPath(lb.productKey, img.absPath);
   };
 
   // Global keyboard shortcuts
   window.addEventListener("keydown", (e) => {
-    const tag = (document.activeElement && document.activeElement.tagName) || "";
-    const editing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    const active = document.activeElement;
+    const tag = (active && active.tagName) || "";
+    const editing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || Boolean(active && active.isContentEditable);
     if ($("#lightboxOverlay").classList.contains("open")) {
       if (e.key === "Escape") { closeLightbox(); return; }
       if (e.key === "ArrowLeft" && !editing) { stepLightbox(-1); return; }
       if (e.key === "ArrowRight" && !editing) { stepLightbox(1); return; }
       return;
     }
+    const hasOpenOverlay = Boolean(document.querySelector(".overlay.open, .modal-overlay.open"));
     if (e.key === "Escape") {
+      if ($("#quickProdOverlay").classList.contains("open")) { closeQuickProdModal(); return; }
+      if ($("#uploadOverlay").classList.contains("open")) { closeUploadModal(); return; }
       if ($("#syncOverlay").classList.contains("open")) { closeSyncModal(); return; }
       if ($("#copyOverlay").classList.contains("open")) { closeCopyModal(); return; }
       if ($("#sheetOverlay").classList.contains("open")) { closeSheet(); return; }
+      if (active === $("#searchInput")) {
+        if ($("#searchInput").value) {
+          e.preventDefault();
+          setSearchQuery("");
+          if (state.activeView === "visualref") renderVisualRefView();
+          else renderGrid();
+        } else {
+          $("#searchInput").blur();
+        }
+        return;
+      }
+    }
+    if (!hasOpenOverlay) {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        focusSearchInput();
+        return;
+      }
+      if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !editing) {
+        e.preventDefault();
+        focusSearchInput();
+        return;
+      }
     }
   });
 
   /* ---------- Init ---------- */
+  syncSearchUI();
   loadInitial(false);
 })();
 </script>
