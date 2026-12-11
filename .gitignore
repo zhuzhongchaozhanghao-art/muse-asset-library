@@ -1,0 +1,20 @@
+# Local thumbnail cache & Python bytecode
+.thumb-cache/
+__pycache__/
+*.py[cod]
+
+# PyInstaller build outputs
+build/
+dist/
+*.spec
+
+# Local machine runtime config (may store API keys)
+library-config.json
+
+# Unrelated scratch demo file
+pelican-bicycle.html
+
+# OS metadata
+Thumbs.db
+desktop.ini
+.DS_Store
